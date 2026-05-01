@@ -12,19 +12,20 @@ namespace MyQuantDemo.ViewModels
         private readonly IGMSDKService _gmsdkService;
         private readonly IDatabaseService _databaseService;
         private readonly IExportService _exportService;
-        //
+
         private int _jumpToPage = 1;
         public int JumpToPage
         {
             get => _jumpToPage;
             set => this.SetAndRaise(ref _jumpToPage, value);
         }
+
         public string PageStatsInfo => TotalCount > 0 ?
             $"当前显示第 {(CurrentPage - 1) * PageSize + 1} - {Math.Min(CurrentPage * PageSize, TotalCount)} 条，共 {TotalCount} 条记录" :
             "暂无数据";
-        // 添加跳转命令
+
         public RelayCommand JumpToPageCommand { get; private set; }
-        //
+
         private string _token = "f017a400cd1dd6f37f2c310fca3eff4377285d75";
         private string _symbol = "SHFE.rb2605";
         private DateTime _startDate = new DateTime(2025, 12, 1);
@@ -34,15 +35,14 @@ namespace MyQuantDemo.ViewModels
         private int _currentPage = 1;
         private int _totalCount = 0;
         private string _statusText = "⚪ 未初始化";
-        private string _resultText = "请先初始化SDK...";
-        private string _dbStatusText = "⚪ DuckDB未连接";
-        private bool _isSdkInitialized;
-        private bool _isDbInitialized;
+        private string _resultText = "请先初始化系统...";
+        private string _dbStatusText = "⚪ 系统未初始化";
+        private bool _isSystemInitialized;
         private bool _isBusy;
         private ObservableCollection<BarDisplayModel> _historyData;
         private ObservableCollection<MainContractInfo> _mainContracts;
-        private ObservableCollection<string> _previewItems;
         private List<FrequencyModel> _frequencies;
+
         public MainWindowViewModel(IGMSDKService gmsdkService, IDatabaseService databaseService, IExportService exportService)
         {
             _gmsdkService = gmsdkService;
@@ -52,12 +52,14 @@ namespace MyQuantDemo.ViewModels
             InitializeCollections();
             Frequencies = FrequencyModel.GetFrequencies();
         }
+
         // 属性
         public string Token
         {
             get => _token;
             set => this.SetAndRaise(ref _token, value);
         }
+
         public string Symbol
         {
             get => _symbol;
@@ -69,30 +71,39 @@ namespace MyQuantDemo.ViewModels
             get => _startDate;
             set => this.SetAndRaise(ref _startDate, value);
         }
+
         public DateTime EndDate
         {
             get => _endDate;
             set => this.SetAndRaise(ref _endDate, value);
         }
+
         public string SelectedFrequency
         {
             get => _selectedFrequency;
             set => this.SetAndRaise(ref _selectedFrequency, value);
         }
+
         public int PageSize
         {
             get => _pageSize;
             set
             {
-                if(this._pageSize!= value)
+                if (this._pageSize != value)
                 {
                     this._pageSize = value;
                     CurrentPage = 1;
-                    RefreshPageCommand?.RaiseCanExecuteChanged();
                     this.OnPropertyChanged();
+
+                    // 如果系统已初始化且有合约代码，重新加载数据
+                    if (IsSystemInitialized && !string.IsNullOrEmpty(Symbol))
+                    {
+                        _ = LoadFromDatabasePagedAsync();
+                    }
                 }
             }
         }
+
         public int CurrentPage
         {
             get => _currentPage;
@@ -103,11 +114,14 @@ namespace MyQuantDemo.ViewModels
             get => _totalCount;
             set
             {
-                if(this._totalCount!=value)
+                if (this._totalCount != value)
                 {
                     this._totalCount = value;
                     this.OnPropertyChanged(nameof(PageInfo));
                     this.OnPropertyChanged(nameof(TotalPages));
+                    this.OnPropertyChanged(nameof(PageStatsInfo));
+                    // 🔧 关键修复：TotalCount 变化后刷新所有分页命令
+                    RefreshPaginationCommands();
                 }
             }
         }
@@ -128,37 +142,28 @@ namespace MyQuantDemo.ViewModels
             get => _dbStatusText;
             set => this.SetAndRaise(ref _dbStatusText, value);
         }
-        public bool IsSdkInitialized
+
+        public bool IsSystemInitialized
         {
-            get => _isSdkInitialized;
+            get => _isSystemInitialized;
             set
             {
-                if (this._isSdkInitialized != value)
+                if (this._isSystemInitialized != value)
                 {
-                    this.SetAndRaise(ref _isSdkInitialized, value);
-                    QueryHistoryCommand?.RaiseCanExecuteChanged();
-                    GetMainContractsCommand?.RaiseCanExecuteChanged();
-                    GetMainContractsAltCommand?.RaiseCanExecuteChanged();
-                }
-            }
-        }
-        public bool IsDbInitialized
-        {
-            get => _isDbInitialized;
-            set
-            {
-                if (this._isDbInitialized != value)
-                {
-                    this.SetAndRaise(ref _isDbInitialized, value);
-                    SaveToDatabaseCommand?.RaiseCanExecuteChanged();
+                    this.SetAndRaise(ref _isSystemInitialized, value);
+                    QueryAndSaveCommand?.RaiseCanExecuteChanged();
                     LoadFromDatabaseCommand?.RaiseCanExecuteChanged();
                     DeleteHistoryDataCommand?.RaiseCanExecuteChanged();
                     DeleteByDateRangeCommand?.RaiseCanExecuteChanged();
+                    GetMainContractsCommand?.RaiseCanExecuteChanged();
+                    GetMainContractsAltCommand?.RaiseCanExecuteChanged();
                     LoadMainContractsFromDbCommand?.RaiseCanExecuteChanged();
                     RefreshDbStatsCommand?.RaiseCanExecuteChanged();
+                    SaveMainContractsToDbCommand?.RaiseCanExecuteChanged();
                 }
             }
         }
+
         public bool IsBusy
         {
             get => _isBusy;
@@ -167,9 +172,8 @@ namespace MyQuantDemo.ViewModels
                 if (this._isBusy != value)
                 {
                     this.SetAndRaise(ref _isBusy, value);
-                    InitializeSdkCommand?.RaiseCanExecuteChanged();
-                    QueryHistoryCommand?.RaiseCanExecuteChanged();
-                    InitializeDatabaseCommand?.RaiseCanExecuteChanged();
+                    InitializeSystemCommand?.RaiseCanExecuteChanged();
+                    QueryAndSaveCommand?.RaiseCanExecuteChanged();
                     LoadFromDatabaseCommand?.RaiseCanExecuteChanged();
                     DeleteHistoryDataCommand?.RaiseCanExecuteChanged();
                     DeleteByDateRangeCommand?.RaiseCanExecuteChanged();
@@ -177,40 +181,39 @@ namespace MyQuantDemo.ViewModels
                     GetMainContractsAltCommand?.RaiseCanExecuteChanged();
                     LoadMainContractsFromDbCommand?.RaiseCanExecuteChanged();
                     RefreshDbStatsCommand?.RaiseCanExecuteChanged();
+                    SaveMainContractsToDbCommand?.RaiseCanExecuteChanged();
                     FirstPageCommand?.RaiseCanExecuteChanged();
                     PreviousPageCommand?.RaiseCanExecuteChanged();
                     NextPageCommand?.RaiseCanExecuteChanged();
                     LastPageCommand?.RaiseCanExecuteChanged();
                     RefreshPageCommand?.RaiseCanExecuteChanged();
+                    JumpToPageCommand?.RaiseCanExecuteChanged();
                 }
             }
         }
+
         public ObservableCollection<BarDisplayModel> HistoryData
         {
             get => _historyData;
             set => this.SetAndRaise(ref _historyData, value);
         }
+
         public ObservableCollection<MainContractInfo> MainContracts
         {
             get => _mainContracts;
             set => this.SetAndRaise(ref _mainContracts, value);
         }
-        public ObservableCollection<string> PreviewItems
-        {
-            get => _previewItems;
-            set => this.SetAndRaise(ref _previewItems, value);
-        }
+
         public List<FrequencyModel> Frequencies
         {
             get => _frequencies;
             set => this.SetAndRaise(ref _frequencies, value);
         }
+
         // 命令
-        public RelayCommand InitializeSdkCommand { get; private set; }
-        public RelayCommand QueryHistoryCommand { get; private set; }
+        public RelayCommand InitializeSystemCommand { get; private set; }
+        public RelayCommand QueryAndSaveCommand { get; private set; }
         public RelayCommand ExportToCsvCommand { get; private set; }
-        public RelayCommand InitializeDatabaseCommand { get; private set; }
-        public RelayCommand SaveToDatabaseCommand { get; private set; }
         public RelayCommand LoadFromDatabaseCommand { get; private set; }
         public RelayCommand DeleteHistoryDataCommand { get; private set; }
         public RelayCommand DeleteByDateRangeCommand { get; private set; }
@@ -227,136 +230,191 @@ namespace MyQuantDemo.ViewModels
         public RelayCommand NextPageCommand { get; private set; }
         public RelayCommand LastPageCommand { get; private set; }
         public RelayCommand RefreshPageCommand { get; private set; }
+
         private void InitializeCommands()
         {
-            InitializeSdkCommand = new RelayCommand(async () => await InitializeSdkAsync(), () => !IsBusy);
-            QueryHistoryCommand = new RelayCommand(async () => await QueryHistoryAsync(), () => IsSdkInitialized && !IsBusy);
+            InitializeSystemCommand = new RelayCommand(async () => await InitializeSystemAsync(), () => !IsBusy);
+            QueryAndSaveCommand = new RelayCommand(async () => await QueryAndSaveAsync(), () => IsSystemInitialized && !IsBusy);
             ExportToCsvCommand = new RelayCommand(() => ExportToCsv(), () => HistoryData != null && HistoryData.Any());
-            InitializeDatabaseCommand = new RelayCommand(async () => await InitializeDatabaseAsync(), () => !IsDbInitialized && !IsBusy);
-            SaveToDatabaseCommand = new RelayCommand(async () => await SaveToDatabaseAsync(), () => IsDbInitialized && HistoryData != null && HistoryData.Any());
-            LoadFromDatabaseCommand = new RelayCommand(async () => await LoadFromDatabasePagedAsync(), () => IsDbInitialized && !IsBusy);
-            DeleteHistoryDataCommand = new RelayCommand(async () => await DeleteHistoryDataAsync(), () => IsDbInitialized && !IsBusy);
-            DeleteByDateRangeCommand = new RelayCommand(async () => await DeleteByDateRangeAsync(), () => IsDbInitialized && !IsBusy);
-            GetMainContractsCommand = new RelayCommand(async () => await GetMainContractsAsync(), () => IsSdkInitialized && !IsBusy);
-            GetMainContractsAltCommand = new RelayCommand(async () => await GetMainContractsAltAsync(), () => IsSdkInitialized && !IsBusy);
+            LoadFromDatabaseCommand = new RelayCommand(async () => await LoadFromDatabasePagedAsync(), () => IsSystemInitialized && !IsBusy);
+            DeleteHistoryDataCommand = new RelayCommand(async () => await DeleteHistoryDataAsync(), () => IsSystemInitialized && !IsBusy);
+            DeleteByDateRangeCommand = new RelayCommand(async () => await DeleteByDateRangeAsync(), () => IsSystemInitialized && !IsBusy);
+            GetMainContractsCommand = new RelayCommand(async () => await GetMainContractsAsync(), () => IsSystemInitialized && !IsBusy);
+            GetMainContractsAltCommand = new RelayCommand(async () => await GetMainContractsAltAsync(), () => IsSystemInitialized && !IsBusy);
             ExportMainContractsCommand = new RelayCommand(() => ExportMainContracts(), () => MainContracts != null && MainContracts.Any());
-            SaveMainContractsToDbCommand = new RelayCommand(async () => await SaveMainContractsToDbAsync(), () => IsDbInitialized && MainContracts != null && MainContracts.Any());
-            LoadMainContractsFromDbCommand = new RelayCommand(async () => await LoadMainContractsFromDbAsync(), () => IsDbInitialized && !IsBusy);
-            RefreshDbStatsCommand = new RelayCommand(async () => await RefreshDbStatsAsync(), () => IsDbInitialized && !IsBusy);
+            SaveMainContractsToDbCommand = new RelayCommand(async () => await SaveMainContractsToDbAsync(), () => IsSystemInitialized && MainContracts != null && MainContracts.Any());
+            LoadMainContractsFromDbCommand = new RelayCommand(async () => await LoadMainContractsFromDbAsync(), () => IsSystemInitialized && !IsBusy);
+            RefreshDbStatsCommand = new RelayCommand(async () => await RefreshDbStatsAsync(), () => IsSystemInitialized && !IsBusy);
+
             // 分页命令
             FirstPageCommand = new RelayCommand(() => GoToPage(1), () => !IsBusy && TotalCount > 0 && CurrentPage > 1);
             PreviousPageCommand = new RelayCommand(() => GoToPage(CurrentPage - 1), () => !IsBusy && TotalCount > 0 && CurrentPage > 1);
             NextPageCommand = new RelayCommand(() => GoToPage(CurrentPage + 1), () => !IsBusy && TotalCount > 0 && CurrentPage < TotalPages);
             LastPageCommand = new RelayCommand(() => GoToPage(TotalPages), () => !IsBusy && TotalCount > 0 && CurrentPage < TotalPages);
-            RefreshPageCommand = new RelayCommand(async () => await LoadFromDatabasePagedAsync(), () => !IsBusy && IsDbInitialized);
-            // 跳转命令
+            RefreshPageCommand = new RelayCommand(async () => await RefreshCurrentPageAsync(), () => !IsBusy && IsSystemInitialized);
             JumpToPageCommand = new RelayCommand(() => GoToPage(JumpToPage), () => !IsBusy && TotalCount > 0 && JumpToPage >= 1 && JumpToPage <= TotalPages);
-            // 修改刷新页面命令
-            RefreshPageCommand = new RelayCommand(async () =>
-            {
-                if (IsDbInitialized)
-                {
-                    await LoadFromDatabasePagedAsync();
-                }
-                else if (HistoryData != null && HistoryData.Any())
-                {
-                    // 如果是从API查询的数据，重新计算分页
-                    TotalCount = HistoryData.Count;
-                    UpdatePreviewItemsByPage();
-                    ResultText = $"✅ 数据刷新成功！当前第 {CurrentPage}/{TotalPages} 页";
-                }
-            }, () => !IsBusy);
         }
-        //-----------------------------------------------
-        private async Task QueryHistoryAsync()
+
+        // 初始化系统 - 同时初始化SDK和DuckDB
+        private async Task InitializeSystemAsync()
         {
-            if (string.IsNullOrEmpty(Symbol))
+            if (string.IsNullOrEmpty(Token))
             {
-                ResultText = "❌ 请输入合约代码！\n格式：交易所.合约代码，如SHFE.rb2501";
+                ResultText = "❌ 请输入Token！";
                 return;
             }
-            if (string.IsNullOrEmpty(SelectedFrequency))
-            {
-                ResultText = "❌ 请选择K线周期！";
-                return;
-            }
+
             IsBusy = true;
+            ResultText = "⏳ 正在初始化系统，请稍候...";
+
             try
             {
-                ResultText = $"⏳ 正在查询 {SelectedFrequency} 周期数据，请稍候...";
-                PreviewItems.Clear();
-                var frequencyDisplay = Frequencies.FirstOrDefault(f => f.Value == SelectedFrequency)?.DisplayName ?? SelectedFrequency;
-                var data = await _gmsdkService.QueryHistoryDataAsync(
-                    Symbol,
-                    SelectedFrequency,
-                    StartDate.ToString("yyyy-MM-dd HH:mm:ss"),
-                    EndDate.ToString("yyyy-MM-dd HH:mm:ss")
-                );
-                if (data == null || !data.Any())
+                bool sdkSuccess = false;
+                bool dbSuccess = false;
+                string sdkError = string.Empty;
+                string dbError = string.Empty;
+
+                // 初始化SDK
+                try
                 {
-                    ResultText = "⚠️ 未查询到数据\n\n请检查：\n• 合约代码是否正确\n• 日期范围是否在合约生命周期内\n• 该时间段是否有交易日";
-                    return;
+                    sdkSuccess = await _gmsdkService.InitializeAsync(Token);
+                    if (!sdkSuccess)
+                    {
+                        sdkError = _gmsdkService.LastError;
+                    }
                 }
-                HistoryData.Clear();
-                foreach (var item in data)
+                catch (Exception ex)
                 {
-                    HistoryData.Add(item);
+                    sdkError = ex.Message;
                 }
-                // 更新分页信息
-                TotalCount = data.Count;
-                CurrentPage = 1;
-                JumpToPage = 1;
-                // 根据当前页更新预览数据
-                UpdatePreviewItemsByPage();
-                var avgClose = data.Average(x => x.Close);
-                var avgPosition = data.Average(x => x.Position);
-                var totalVolume = data.Sum(x => x.Volume);
-                ResultText = $"✅ 数据查询成功！\n\n📊 查询统计：\n• 合约代码：{Symbol}\n• K线周期：{frequencyDisplay}\n• 数据范围：{StartDate:yyyy-MM-dd HH:mm:ss} 至 {EndDate:yyyy-MM-dd HH:mm:ss}\n• 总数据量：{data.Count} 条记录\n\n📈 数据统计：\n• 平均收盘价：{avgClose:N2}\n• 平均持仓量：{avgPosition:N0}\n• 总成交量：{totalVolume:N0}\n• 最新收盘价：{data.Last().Close:N2}";
+
+                // 初始化DuckDB
+                try
+                {
+                    dbSuccess = await _databaseService.InitializeAsync("quant_data.db");
+                    if (!dbSuccess)
+                    {
+                        dbError = "数据库初始化失败";
+                    }
+                }
+                catch (Exception ex)
+                {
+                    dbError = ex.Message;
+                }
+
+                // 判断初始化结果
+                if (sdkSuccess && dbSuccess)
+                {
+                    IsSystemInitialized = true;
+                    StatusText = "✅ 系统已初始化";
+                    DbStatusText = "✅ 系统已就绪";
+                    ResultText = "✅ 系统初始化成功！\n\n📌 SDK和DuckDB均已就绪\n💡 现在可以查询期货历史数据并自动保存到数据库";
+                }
+                else if (sdkSuccess && !dbSuccess)
+                {
+                    StatusText = "⚠️ SDK已初始化";
+                    DbStatusText = "❌ 数据库初始化失败";
+                    ResultText = $"⚠️ 系统部分初始化成功\n\n✅ SDK初始化成功\n❌ DuckDB初始化失败：{dbError}\n\n部分功能可能不可用";
+                }
+                else if (!sdkSuccess && dbSuccess)
+                {
+                    StatusText = "❌ SDK初始化失败";
+                    DbStatusText = "✅ 数据库已就绪";
+                    ResultText = $"⚠️ 系统部分初始化成功\n\n✅ DuckDB初始化成功\n❌ SDK初始化失败：{sdkError}\n\n无法查询期货数据";
+                }
+                else
+                {
+                    StatusText = "❌ 系统初始化失败";
+                    DbStatusText = "❌ 系统初始化失败";
+                    ResultText = $"❌ 系统初始化失败\n\nSDK错误：{sdkError}\n数据库错误：{dbError}";
+                }
+            }
+            catch (Exception ex)
+            {
+                StatusText = "❌ 初始化异常";
+                DbStatusText = "❌ 初始化异常";
+                ResultText = $"❌ 系统初始化异常：{ex.Message}";
             }
             finally
             {
                 IsBusy = false;
             }
         }
-        private void UpdatePreviewItemsByPage()
+
+        // 查询数据并直接保存到数据库，然后从数据库分页加载
+        private async Task QueryAndSaveAsync()
         {
-            if (HistoryData == null || !HistoryData.Any())
+            if (string.IsNullOrEmpty(Symbol))
             {
-                PreviewItems.Clear();
+                ResultText = "❌ 请输入合约代码！\n格式：交易所.合约代码，如SHFE.rb2501";
                 return;
             }
-            PreviewItems.Clear();
-            var skip = (CurrentPage - 1) * PageSize;
-            var previewData = HistoryData.Skip(skip).Take(PageSize);
-            foreach (var item in previewData)
+
+            if (string.IsNullOrEmpty(SelectedFrequency))
             {
-                PreviewItems.Add($"{item.TradeDate:yyyy-MM-dd HH:mm:ss} | 开盘:{item.Open:N2} | 最高:{item.High:N2} | 最低:{item.Low:N2} | 收盘:{item.Close:N2} | 持仓量:{item.Position:N0}");
+                ResultText = "❌ 请选择K线周期！";
+                return;
+            }
+
+            IsBusy = true;
+
+            try
+            {
+                var frequencyDisplay = Frequencies?.FirstOrDefault(f => f.Value == SelectedFrequency)?.DisplayName ?? SelectedFrequency;
+                ResultText = $"⏳ 正在查询 {frequencyDisplay} 周期数据并保存到数据库，请稍候...";
+
+                // 从API查询数据
+                var data = await _gmsdkService.QueryHistoryDataAsync(
+                    Symbol,
+                    SelectedFrequency,
+                    StartDate.ToString("yyyy-MM-dd HH:mm:ss"),
+                    EndDate.ToString("yyyy-MM-dd HH:mm:ss")
+                );
+
+                if (data == null || !data.Any())
+                {
+                    ResultText = "⚠️ 未查询到数据\n\n请检查：\n• 合约代码是否正确\n• 日期范围是否在合约生命周期内\n• 该时间段是否有交易日";
+                    return;
+                }
+
+                // 确保每条数据都有频率信息
+                foreach (var item in data)
+                {
+                    if (string.IsNullOrEmpty(item.Frequency))
+                    {
+                        item.Frequency = SelectedFrequency;
+                    }
+                }
+
+                // 保存到数据库
+                int savedCount = await _databaseService.SaveHistoryDataAsync(data.ToList());
+
+                // 🔧 修改：重置分页前先清除旧数据
+                CurrentPage = 1;
+                JumpToPage = 1;
+                TotalCount = 0; // 先清零
+                HistoryData?.Clear();
+
+                // 从数据库加载第一页数据
+                await LoadFromDatabasePagedAsync();
+
+                // 计算统计数据
+                var avgClose = data.Average(x => x.Close);
+                var avgPosition = data.Average(x => x.Position);
+                var totalVolume = data.Sum(x => x.Volume);
+
+                ResultText = $"✅ 数据查询并保存成功！\n\n📊 查询统计：\n• 合约代码：{Symbol}\n• K线周期：{frequencyDisplay}\n• 数据范围：{StartDate:yyyy-MM-dd HH:mm:ss} 至 {EndDate:yyyy-MM-dd HH:mm:ss}\n• 总数据量：{data.Count} 条记录\n• 已保存到数据库：{savedCount} 条记录\n\n📈 数据统计：\n• 平均收盘价：{avgClose:N2}\n• 平均持仓量：{avgPosition:N0}\n• 总成交量：{totalVolume:N0}\n• 最新收盘价：{data.Last().Close:N2}";
+            }
+            catch (Exception ex)
+            {
+                ResultText = $"❌ 查询或保存失败：{ex.Message}";
+            }
+            finally
+            {
+                IsBusy = false;
             }
         }
-        private void UpdatePreview()
-        {
-            UpdatePreviewItemsByPage();
-        }
-        // 修改 GoToPage 方法
-        private void GoToPage(int page)
-        {
-            if (page < 1) page = 1;
-            if (page > TotalPages) page = TotalPages;
-            if (page == CurrentPage) return;
-            CurrentPage = page;
-            JumpToPage = page;
-            if (IsDbInitialized)
-            {
-                // 从数据库加载
-                _ = LoadFromDatabasePagedAsync();
-            }
-            else if (HistoryData != null && HistoryData.Any())
-            {
-                // 从API查询的数据，更新预览
-                UpdatePreviewItemsByPage();
-                ResultText = $"✅ 已跳转到第 {CurrentPage}/{TotalPages} 页，显示 {PreviewItems.Count} 条记录";
-            }
-        }
+        // 从数据库分页加载数据
         private async Task LoadFromDatabasePagedAsync()
         {
             if (string.IsNullOrEmpty(Symbol))
@@ -364,7 +422,9 @@ namespace MyQuantDemo.ViewModels
                 ResultText = "⚠️ 请先输入合约代码！";
                 return;
             }
+
             IsBusy = true;
+
             try
             {
                 var result = await _databaseService.LoadHistoryDataPagedAsync(
@@ -373,13 +433,21 @@ namespace MyQuantDemo.ViewModels
                     PageSize,
                     SelectedFrequency
                 );
+
                 TotalCount = result.TotalCount;
+
+                // 确保 Collection 已初始化
+                if (HistoryData == null)
+                {
+                    HistoryData = new ObservableCollection<BarDisplayModel>();
+                }
+
                 HistoryData.Clear();
                 foreach (var item in result.Data)
                 {
                     HistoryData.Add(item);
                 }
-                UpdatePreviewItemsByPage();
+
                 if (TotalCount == 0)
                 {
                     ResultText = $"⚠️ 未找到合约 {Symbol} 的历史数据" +
@@ -387,48 +455,50 @@ namespace MyQuantDemo.ViewModels
                 }
                 else
                 {
-                    ResultText = $"✅ 从数据库加载成功！\n当前第 {CurrentPage}/{TotalPages} 页，显示 {PreviewItems.Count} 条记录，共 {TotalCount} 条记录";
+                    var frequencyDisplay = Frequencies?.FirstOrDefault(f => f.Value == SelectedFrequency)?.DisplayName ?? SelectedFrequency;
+                    ResultText = $"✅ 从数据库加载成功！\n\n📊 合约：{Symbol}\n📈 周期：{frequencyDisplay}\n📄 当前第 {CurrentPage}/{TotalPages} 页\n📋 显示 {result.Data.Count} 条记录\n💾 共 {TotalCount} 条记录";
                 }
+            }
+            catch (Exception ex)
+            {
+                ResultText = $"❌ 从数据库加载失败：{ex.Message}";
+                TotalCount = 0;
+                HistoryData?.Clear();
             }
             finally
             {
                 IsBusy = false;
+                // 🔧 确保在 IsBusy 变为 false 后再次刷新命令状态
+                RefreshPaginationCommands();
             }
         }
-        //----------------------------------------------
+        // 刷新当前页面
+        private async Task RefreshCurrentPageAsync()
+        {
+            if (IsSystemInitialized)
+            {
+                await LoadFromDatabasePagedAsync();
+            }
+        }
+        // 跳转页面
+        private async void GoToPage(int page)
+        {
+            if (page < 1) page = 1;
+            if (page > TotalPages) page = TotalPages;
+            if (page == CurrentPage) return;
+            CurrentPage = page;
+            JumpToPage = page;
+            // 刷新当前页面时禁用命令
+            FirstPageCommand?.RaiseCanExecuteChanged();
+            PreviousPageCommand?.RaiseCanExecuteChanged();
+            NextPageCommand?.RaiseCanExecuteChanged();
+            LastPageCommand?.RaiseCanExecuteChanged();
+            await LoadFromDatabasePagedAsync();
+        }
         private void InitializeCollections()
         {
             HistoryData = new ObservableCollection<BarDisplayModel>();
             MainContracts = new ObservableCollection<MainContractInfo>();
-            PreviewItems = new ObservableCollection<string>();
-        }
-        private async Task InitializeSdkAsync()
-        {
-            if (string.IsNullOrEmpty(Token))
-            {
-                ResultText = "❌ 请输入Token！";
-                return;
-            }
-            IsBusy = true;
-            try
-            {
-                bool success = await _gmsdkService.InitializeAsync(Token);
-                if (success)
-                {
-                    IsSdkInitialized = true;
-                    StatusText = "✅ SDK已初始化";
-                    ResultText = "✅ SDK初始化成功！\n📌 现在可以查询期货历史数据\n💡 提示：请确保掘金终端已开启并登录";
-                }
-                else
-                {
-                    StatusText = "❌ 初始化失败";
-                    ResultText = $"❌ SDK初始化失败\n错误信息：{_gmsdkService.LastError}";
-                }
-            }
-            finally
-            {
-                IsBusy = false;
-            }
         }
         private async void ExportToCsv()
         {
@@ -443,52 +513,7 @@ namespace MyQuantDemo.ViewModels
                 ResultText += $"\n\n❌ 导出失败：{ex.Message}";
             }
         }
-        private async Task InitializeDatabaseAsync()
-        {
-            IsBusy = true;
-            try
-            {
-                bool success = await _databaseService.InitializeAsync("quant_data.db");
-                if (success)
-                {
-                    IsDbInitialized = true;
-                    DbStatusText = "✅ DuckDB已连接";
-                    ResultText += $"\n\n✅ DuckDB数据库初始化成功！\n数据库路径：{System.IO.Path.GetFullPath("quant_data.db")}";
-                }
-                else
-                {
-                    DbStatusText = "❌ DuckDB连接失败";
-                    ResultText += "\n\n❌ DuckDB初始化失败";
-                }
-            }
-            finally
-            {
-                IsBusy = false;
-            }
-        }
 
-        private async Task SaveToDatabaseAsync()
-        {
-            IsBusy = true;
-            try
-            {
-                // 确保每条数据都有频率信息
-                foreach (var item in HistoryData)
-                {
-                    if (string.IsNullOrEmpty(item.Frequency))
-                    {
-                        item.Frequency = SelectedFrequency;
-                    }
-                }
-
-                int count = await _databaseService.SaveHistoryDataAsync(HistoryData.ToList());
-                ResultText = $"✅ 数据保存成功！\n共保存 {count} 条记录";
-            }
-            finally
-            {
-                IsBusy = false;
-            }
-        }
         private async Task DeleteHistoryDataAsync()
         {
             if (MessageBox.Show($"确定要删除合约 {Symbol} 的所有历史数据吗？", "确认删除", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
@@ -498,10 +523,11 @@ namespace MyQuantDemo.ViewModels
             {
                 int deletedCount = await _databaseService.DeleteHistoryDataAsync(Symbol, SelectedFrequency);
                 ResultText = $"✅ 删除成功！\n已删除 {deletedCount} 条记录";
-                HistoryData.Clear();
-                PreviewItems.Clear();
+                HistoryData?.Clear();
                 TotalCount = 0;
                 CurrentPage = 1;
+                // 🔧 删除后刷新命令状态
+                RefreshPaginationCommands();
             }
             finally
             {
@@ -510,8 +536,6 @@ namespace MyQuantDemo.ViewModels
         }
         private async Task DeleteByDateRangeAsync()
         {
-            //var dialog = new InputDialog("删除数据", "请输入开始日期和结束日期 (格式: yyyy-MM-dd,yyyy-MM-dd)");
-            //// 简化的日期范围删除 - 实际应根据需求实现对话框
             if (MessageBox.Show($"确定要删除合约 {Symbol} 在 {StartDate:yyyy-MM-dd} 至 {EndDate:yyyy-MM-dd} 范围内的数据吗？",
                 "确认删除", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 return;
@@ -520,20 +544,30 @@ namespace MyQuantDemo.ViewModels
             {
                 int deletedCount = await _databaseService.DeleteHistoryDataByDateRangeAsync(Symbol, StartDate, EndDate, SelectedFrequency);
                 ResultText = $"✅ 按日期范围删除成功！\n已删除 {deletedCount} 条记录";
-                await LoadFromDatabasePagedAsync();
+                // 🔧 删除后重新加载当前页
+                if (deletedCount > 0)
+                {
+                    await LoadFromDatabasePagedAsync();
+                }
+                else
+                {
+                    RefreshPaginationCommands();
+                }
             }
             finally
             {
                 IsBusy = false;
             }
         }
-
-        //private void GoToPage(int page)
-        //{
-        //    if (page < 1 || page > TotalPages || page == CurrentPage) return;
-        //    CurrentPage = page;
-        //    _ = LoadFromDatabasePagedAsync();
-        //}
+        private void RefreshPaginationCommands()
+        {
+            // 刷新所有分页命令的可用状态
+            FirstPageCommand?.RaiseCanExecuteChanged();
+            PreviousPageCommand?.RaiseCanExecuteChanged();
+            NextPageCommand?.RaiseCanExecuteChanged();
+            LastPageCommand?.RaiseCanExecuteChanged();
+            JumpToPageCommand?.RaiseCanExecuteChanged();
+        }
 
         private async Task GetMainContractsAsync()
         {
@@ -553,6 +587,7 @@ namespace MyQuantDemo.ViewModels
                 IsBusy = false;
             }
         }
+
         private async Task GetMainContractsAltAsync()
         {
             IsBusy = true;
@@ -571,6 +606,7 @@ namespace MyQuantDemo.ViewModels
                 IsBusy = false;
             }
         }
+
         private async void ExportMainContracts()
         {
             try
@@ -584,6 +620,7 @@ namespace MyQuantDemo.ViewModels
                 ResultText += $"\n\n❌ 导出失败：{ex.Message}";
             }
         }
+
         private async Task SaveMainContractsToDbAsync()
         {
             IsBusy = true;
@@ -597,6 +634,7 @@ namespace MyQuantDemo.ViewModels
                 IsBusy = false;
             }
         }
+
         private async Task LoadMainContractsFromDbAsync()
         {
             IsBusy = true;
@@ -615,6 +653,7 @@ namespace MyQuantDemo.ViewModels
                 IsBusy = false;
             }
         }
+
         private async Task RefreshDbStatsAsync()
         {
             IsBusy = true;
