@@ -1,0 +1,11 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Controls;component/Themes/PackIconMaterial.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Controls;component/Themes/PackIconMaterialLight.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Controls;component/Themes/PackIconFontAwesome.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Controls;component/Themes/PackIconOcticons.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Controls;component/Themes/PackIconModern.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Controls;component/Themes/PackIconEntypo.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Controls;component/Themes/PackIconSimpleIcons.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

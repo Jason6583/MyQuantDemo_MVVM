@@ -1,0 +1,17 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="MyQuantDemo.Colors/MyQuantDemo.Colors.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="MyQuantDemo.Controls/MyQuantDemo.Controls.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="MyQuantDemo.Dock/MyQuantDemo.Dock.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="MyQuantDemo/MyQuantDemo.csproj">
+    <Platform Project="x64" />
+  </Project>
+</Solution>

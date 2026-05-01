@@ -1,0 +1,38 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- 主色调 -->
+    <SolidColorBrush x:Key="PrimaryBrush" Color="#4F46E5"/>
+    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#4338CA"/>
+    <SolidColorBrush x:Key="PrimaryGradientStart" Color="#4F46E5"/>
+    <SolidColorBrush x:Key="PrimaryGradientEnd" Color="#7C3AED"/>
+    <!-- 涨跌颜色 -->
+    <SolidColorBrush x:Key="RiseBrush" Color="#10B981"/>
+    <SolidColorBrush x:Key="RiseHoverBrush" Color="#059669"/>
+    <SolidColorBrush x:Key="FallBrush" Color="#EF4444"/>
+    <SolidColorBrush x:Key="FallHoverBrush" Color="#DC2626"/>
+    <!-- 背景色 -->
+    <SolidColorBrush x:Key="BackgroundGradientStart" Color="#F8FAFC"/>
+    <SolidColorBrush x:Key="BackgroundGradientEnd" Color="#F1F5F9"/>
+    <SolidColorBrush x:Key="GlassBackground" Color="#E8FFFFFF"/>
+    <SolidColorBrush x:Key="CardBackground" Color="#F8FAFC"/>
+    <SolidColorBrush x:Key="CardBorder" Color="#E2E8F0"/>
+    <!-- 文字颜色 -->
+    <SolidColorBrush x:Key="TextPrimary" Color="#1E293B"/>
+    <SolidColorBrush x:Key="TextSecondary" Color="#64748B"/>
+    <SolidColorBrush x:Key="TextMuted" Color="#94A3B8"/>
+    <!-- 状态颜色 -->
+    <SolidColorBrush x:Key="SuccessBrush" Color="#10B981"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#F59E0B"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="#EF4444"/>
+    <!-- 玻璃拟态效果 -->
+    <SolidColorBrush x:Key="GlassBackgroundBrush" Color="#D8FFFFFF"/>
+    <SolidColorBrush x:Key="GlassBorderBrush" Color="#99E2E8F0"/>
+    <!-- 图表颜色 -->
+    <SolidColorBrush x:Key="ChartGridLine" Color="#E2E8F0"/>
+    <SolidColorBrush x:Key="ChartCandleRise" Color="#10B981"/>
+    <SolidColorBrush x:Key="ChartCandleFall" Color="#EF4444"/>
+    <!-- 深度图颜色 -->
+    <SolidColorBrush x:Key="DepthBidBrush" Color="#3310B981"/>
+    <SolidColorBrush x:Key="DepthAskBrush" Color="#33EF4444"/>
+</ResourceDictionary>

@@ -1,0 +1,66 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Theme.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+    <!-- General -->
+    <SolidColorBrush x:Key="DockBackground" Color="#EEEEF2" />
+    <SolidColorBrush x:Key="PanelBorderBrush" Color="#FFCCCEDB" />
+    <SolidColorBrush x:Key="TabBackground" Color="#FFF5F5F5" />
+    <!-- Auto Hide : Tab -->
+    <SolidColorBrush x:Key="AutoHideTabDefaultBackground" Color="#EEEEF2" />
+    <SolidColorBrush x:Key="AutoHideTabDefaultBorder" Color="#CCCEDB" />
+    <SolidColorBrush x:Key="AutoHideTabDefaultText" Color="#444444" />
+    <SolidColorBrush x:Key="AutoHideTabHoveredBackground" Color="#EEEEF2" />
+    <!-- Document Well : Overflow Button -->
+    <SolidColorBrush x:Key="DocumentWellOverflowButtonDefaultGlyph" Color="#717171" />
+    <SolidColorBrush x:Key="DocumentWellOverflowButtonPressedGlyph" Color="#FFFFFF" />
+    <!-- Document Well : Tab -->
+    <SolidColorBrush x:Key="DocumentWellTabSelectedActiveText" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="DocumentWellTabSelectedInactiveBackground" Color="#CCCEDB" />
+    <SolidColorBrush x:Key="DocumentWellTabSelectedInactiveText" Color="#717171" />
+    <SolidColorBrush x:Key="DocumentWellTabUnselectedBackground" Color="#EEEEF2" />
+    <SolidColorBrush x:Key="DocumentWellTabUnselectedText" Color="#1E1E1E" />
+    <SolidColorBrush x:Key="DocumentWellTabUnselectedHoveredText" Color="#FFFFFF" />
+    <!-- Document Well : Tab : Button -->
+    <SolidColorBrush x:Key="DocumentWellTabButtonSelectedActiveHoveredGlyph" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="DocumentWellTabButtonSelectedActivePressedGlyph" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="DocumentWellTabButtonSelectedInactiveGlyph" Color="#6D6D70" />
+    <SolidColorBrush x:Key="DocumentWellTabButtonSelectedInactiveHoveredBackground" Color="#E6E7ED" />
+    <SolidColorBrush x:Key="DocumentWellTabButtonSelectedInactiveHoveredBorder" Color="#E6E7ED" />
+    <SolidColorBrush x:Key="DocumentWellTabButtonSelectedInactiveHoveredGlyph" Color="#717171" />
+    <SolidColorBrush x:Key="DocumentWellTabButtonSelectedInactivePressedBackground" Color="#B7B9C5" />
+    <SolidColorBrush x:Key="DocumentWellTabButtonSelectedInactivePressedBorder" Color="#B7B9C5" />
+    <SolidColorBrush x:Key="DocumentWellTabButtonSelectedInactivePressedGlyph" Color="#2D2D2D" />
+    <SolidColorBrush x:Key="DocumentWellTabButtonUnselectedTabHoveredButtonHoveredGlyph" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="DocumentWellTabButtonUnselectedTabHoveredButtonPressedGlyph" Color="#FFFFFF" />
+    <!-- Tool Window : Caption -->
+    <SolidColorBrush x:Key="ToolWindowCaptionActiveText" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ToolWindowCaptionInactiveBackground" Color="#EEEEF2" />
+    <SolidColorBrush x:Key="ToolWindowCaptionInactiveGrip" Color="#999999" />
+    <SolidColorBrush x:Key="ToolWindowCaptionInactiveText" Color="#444444" />
+    <!-- Tool Window : Caption : Button -->
+    <SolidColorBrush x:Key="ToolWindowCaptionButtonActiveGlyph" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ToolWindowCaptionButtonActiveHoveredGlyph" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ToolWindowCaptionButtonActivePressedGlyph" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ToolWindowCaptionButtonInactiveGlyph" Color="#1E1E1E" />
+    <SolidColorBrush x:Key="ToolWindowCaptionButtonInactiveHoveredBackground" Color="#F7F7F9" />
+    <SolidColorBrush x:Key="ToolWindowCaptionButtonInactiveHoveredBorder" Color="#F7F7F9" />
+    <SolidColorBrush x:Key="ToolWindowCaptionButtonInactiveHoveredGlyph" Color="#717171" />
+    <SolidColorBrush x:Key="ToolWindowCaptionButtonInactivePressedGlyph" Color="#FFFFFF" />
+    <!-- Tool Window : Tab -->
+    <SolidColorBrush x:Key="ToolWindowTabSelectedActiveBackground" Color="#F5F5F5" />
+    <SolidColorBrush x:Key="ToolWindowTabSelectedInactiveBackground" Color="#F5F5F5" />
+    <SolidColorBrush x:Key="ToolWindowTabUnselectedBackground" Color="#EEEEF2" />
+    <SolidColorBrush x:Key="ToolWindowTabUnselectedText" Color="#444444" />
+    <SolidColorBrush x:Key="ToolWindowTabUnselectedHoveredText" Color="#1E1E1E" />
+    <!-- Floating Document Window -->
+    <SolidColorBrush x:Key="FloatingDocumentWindowBackground" Color="#EEEEF2" />
+    <SolidColorBrush x:Key="FloatingDocumentWindowBorder" Color="#9B9FB9" />
+    <!-- Floating Tool Window -->
+    <SolidColorBrush x:Key="FloatingToolWindowBackground" Color="#EEEEF2" />
+    <SolidColorBrush x:Key="FloatingToolWindowBorder" Color="#9B9FB9" />
+    <!-- Navigator Window -->
+    <SolidColorBrush x:Key="NavigatorWindowBackground" Color="#EEEEEE" />
+    <SolidColorBrush x:Key="NavigatorWindowSelectedText" Color="#FFFFFF" />
+</ResourceDictionary>

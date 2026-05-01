@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+  <Color x:Key="BittersweetAccent100">#ff9e80</Color>
+  <Color x:Key="BittersweetAccent100Foreground">#DD000000</Color>
+  <Color x:Key="BittersweetAccent200">#ff6e40</Color>
+  <Color x:Key="BittersweetAccent200Foreground">#DD000000</Color>
+  <Color x:Key="BittersweetAccent400">#ff3d00</Color>
+  <Color x:Key="BittersweetAccent400Foreground">#DDFFFFFF</Color>
+  <Color x:Key="BittersweetAccent700">#dd2c00</Color>
+  <Color x:Key="BittersweetAccent700Foreground">#DDFFFFFF</Color>
+</ResourceDictionary>

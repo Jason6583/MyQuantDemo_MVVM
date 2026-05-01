@@ -1,0 +1,54 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <Platforms>x64</Platforms>
+    <ApplicationIcon>logo.ico</ApplicationIcon>
+	  <!-- 自包含核心配置 -->
+	  <SelfContained>true</SelfContained>
+	  <!-- 启用自包含 -->
+	  <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+	  <!-- 指定目标平台 -->
+	  <PublishSingleFile>true</PublishSingleFile>
+	  <!-- 可选：打包成单文件 -->
+	  <PublishTrimmed>false</PublishTrimmed>
+	  <!-- WPF建议设为false以避免运行时裁剪异常 -->
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="logo.ico" />
+    <None Remove="Resources\banner.jpeg" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Autofac" Version="9.1.0" />
+    <PackageReference Include="Autofac.Extensions.DependencyInjection" Version="11.0.0" />
+    <PackageReference Include="CsvHelper" Version="33.1.0" />
+    <PackageReference Include="Dragablz" Version="0.0.3.234" />
+    <PackageReference Include="DuckDB.NET.Data.Full" Version="1.5.2" />
+    <PackageReference Include="DynamicData" Version="9.4.31" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MyQuantDemo.Colors\MyQuantDemo.Colors.csproj" />
+    <ProjectReference Include="..\MyQuantDemo.Controls\MyQuantDemo.Controls.csproj" />
+    <ProjectReference Include="..\MyQuantDemo.Dock\MyQuantDemo.Dock.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="gmsdk-net-x64">
+      <HintPath>libs\gmsdk-net-x64.dll</HintPath>
+    </Reference>
+    <Reference Include="OxyPlot">
+      <HintPath>libs\OxyPlot.dll</HintPath>
+    </Reference>
+    <Reference Include="OxyPlot.Wpf">
+      <HintPath>libs\OxyPlot.Wpf.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="logo.ico" />
+    <Resource Include="Resources\banner.jpeg" />
+    <Resource Include="Resources\Logo.png" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,13 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:MyQuantDemo.Controls">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Controls;component/Themes/MyQuantDemo.MahApps.Fonts.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Controls;component/Themes/MyQuantDemo.MahApps.Flyout.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Controls;component/Themes/MyQuantDemo.MahApps.RangeSlider.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Controls;component/Themes/MyQuantDemo.MahApps.NumericUpDown.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Controls;component/Themes/MyQuantDemo.MahApps.WindowCommands.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+    <Style TargetType="{x:Type controls:NumericUpDown}" BasedOn="{StaticResource MaterialDesignNumericUpDown}" />
+    <Style TargetType="{x:Type controls:RangeSlider}" BasedOn="{StaticResource MaterialDesignRangeSlider}" />
+</ResourceDictionary>

@@ -1,0 +1,63 @@
+﻿<Application x:Class="MyQuantDemo.App"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"           
+             xmlns:dragablz="http://dragablz.net/winfx/xaml/dragablz"   
+             xmlns:dock="http://myquantdemocontrols.com/wpf/xaml/dock"               
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/AppColors.xaml"/>
+                <ResourceDictionary Source="Resources/AppStyles.xaml"/>
+                <ResourceDictionary Source="Resources/GlassMorphism.xaml"/>
+                <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Dock;component/LightTheme.xaml" />
+                <!-- MahApps -->
+                <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Controls;component/Styles/Controls.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Controls;component/Styles/Fonts.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Controls;component/Styles/Colors.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Controls;component/Styles/Accents/BaseLight.xaml" />
+                <!-- Material Design -->
+                <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Controls;component/Themes/MyQuantDemo.Light.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Controls;component/Themes/MyQuantDemo.Defaults.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Colors;component/Themes/Recommended/Primary/MyQuantDemo.Color.Blue.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Colors;component/Themes/Recommended/Accent/MyQuantDemo.Color.Pink.xaml" />
+                <!-- Material Design: MahApps Compatibility -->
+                <ResourceDictionary Source="pack://application:,,,/MyQuantDemo.Controls;component/Themes/MyQuantDemo.MahApps.Defaults.xaml "/>
+                <!-- Dragablz Material Design -->
+                <ResourceDictionary Source="pack://application:,,,/Dragablz;component/Themes/materialdesign.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <!-- Dragablz Material Design -->
+            <Style TargetType="{x:Type dragablz:TabablzControl}" BasedOn="{StaticResource MaterialDesignAlternateTabablzControlStyle}"/>
+            <!-- MahApps Brushes -->
+            <SolidColorBrush x:Key="HighlightBrush" Color="{DynamicResource Primary700}"/>
+            <SolidColorBrush x:Key="AccentColorBrush" Color="{DynamicResource Primary500}"/>
+            <SolidColorBrush x:Key="AccentColorBrush2" Color="{DynamicResource Primary400}"/>
+            <SolidColorBrush x:Key="AccentColorBrush3" Color="{DynamicResource Primary300}"/>
+            <SolidColorBrush x:Key="AccentColorBrush4" Color="{DynamicResource Primary200}"/>
+            <SolidColorBrush x:Key="WindowTitleColorBrush" Color="{DynamicResource Primary700}"/>
+            <SolidColorBrush x:Key="AccentSelectedColorBrush" Color="{DynamicResource Primary500Foreground}"/>
+            <LinearGradientBrush x:Key="ProgressBrush" EndPoint="0.001,0.5" StartPoint="1.002,0.5">
+                <GradientStop Color="{DynamicResource Primary700}" Offset="0"/>
+                <GradientStop Color="{DynamicResource Primary300}" Offset="1"/>
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="CheckmarkFill" Color="{DynamicResource Primary500}"/>
+            <SolidColorBrush x:Key="RightArrowFill" Color="{DynamicResource Primary500}"/>
+            <SolidColorBrush x:Key="IdealForegroundColorBrush" Color="{DynamicResource Primary500Foreground}"/>
+            <SolidColorBrush x:Key="IdealForegroundDisabledBrush" Color="{DynamicResource Primary500}" Opacity="0.4"/>
+            <!-- Common Brushes -->
+            <SolidColorBrush x:Key="Brush_WindowButtonPressedBackground" Color="{DynamicResource Primary500}" Opacity="0.8"/>
+            <SolidColorBrush x:Key="Brush_Accent" Color="{DynamicResource Primary500}"/>
+            <LinearGradientBrush x:Key="Brush_AccentStriped" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,3" SpreadMethod="Repeat">
+                <GradientStop Offset="0" Color="Transparent"/>
+                <GradientStop Offset="0.25" Color="Transparent"/>
+                <GradientStop Offset="0.25" Color="{DynamicResource Primary500}"/>
+                <GradientStop Offset="0.5" Color="{DynamicResource Primary500}"/>
+                <GradientStop Offset="0.75" Color="Transparent"/>
+                <GradientStop Offset="1" Color="Transparent"/>
+            </LinearGradientBrush>
+            <!-- 菜单样式 -->
+            <Style BasedOn="{StaticResource MetroMenuItem}" TargetType="MenuItem" />
+            <Style BasedOn="{StaticResource MetroMenu}" TargetType="Menu" />
+            <Style BasedOn="{StaticResource MetroContextMenu}" TargetType="ContextMenu" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

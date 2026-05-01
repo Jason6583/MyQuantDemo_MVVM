@@ -1,0 +1,18 @@
+﻿using System.Windows.Data;
+using System.Globalization;
+
+namespace MyQuantDemo.Controls.Converters.CircularProgressBar
+{
+    public class RotateTransformCentreConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            //value == actual width
+            return (double) value/2;
+        }
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return Binding.DoNothing;
+        }
+    }
+}

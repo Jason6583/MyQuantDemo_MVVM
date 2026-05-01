@@ -1,0 +1,223 @@
+﻿<controls:MetroWindow x:Class="MyQuantDemo.Views.DbQueryDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="http://myquantdemocontrols.net/winfx/xaml/themes"
+        xmlns:viewModels="clr-namespace:MyQuantDemo.ViewModels"
+        Title="DuckDB高级查询" Height="700" Width="1000"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip">
+
+
+    <Window.Resources>
+        <Style x:Key="QueryButton" TargetType="Button">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style x:Key="ExampleButton" TargetType="Button">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 标题栏 -->
+        <Border Grid.Row="0" Background="#FF4A90E2" CornerRadius="5" Padding="10" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="🔍 DuckDB 高级查询工具" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                <TextBlock Text="支持标准SQL语法，可查询历史数据和主力合约信息" FontSize="11" Foreground="#FFE0E0E0" Margin="0,5,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- SQL查询编辑器区域 -->
+        <Border Grid.Row="1" BorderBrush="#FF9B59B6" BorderThickness="2" CornerRadius="8" 
+                Background="#FFF5F5F5" Padding="10" Margin="0,0,0,10">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock Text="📝 SQL查询语句" FontWeight="Bold" FontSize="14" Foreground="#FF9B59B6" VerticalAlignment="Center"/>
+                    <TextBlock Text=" (支持多行SQL)" FontSize="11" Foreground="#FF7F8C8D" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                    <Border Background="#FFE8F5E9" CornerRadius="3" Padding="5,2" Margin="10,0,0,0">
+                        <TextBlock Text="CTRL+Enter 执行查询" FontSize="10" Foreground="#FF27AE60"/>
+                    </Border>
+                </StackPanel>
+
+                <TextBox x:Name="QueryTextBox" 
+                         Text="{Binding SqlQuery, UpdateSourceTrigger=PropertyChanged}"
+                         TextWrapping="Wrap" 
+                         AcceptsReturn="True" 
+                         AcceptsTab="True"
+                         MinHeight="180" 
+                         MaxHeight="250" 
+                         FontFamily="Consolas" 
+                         FontSize="12"
+                         VerticalScrollBarVisibility="Auto"
+                         HorizontalScrollBarVisibility="Auto"
+                         BorderBrush="#FFBDC3C7" 
+                         BorderThickness="1"
+                         SpellCheck.IsEnabled="False">
+                    <TextBox.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="剪切" Command="ApplicationCommands.Cut"/>
+                            <MenuItem Header="复制" Command="ApplicationCommands.Copy"/>
+                            <MenuItem Header="粘贴" Command="ApplicationCommands.Paste"/>
+                            <Separator/>
+                            <MenuItem Header="全选" Command="ApplicationCommands.SelectAll"/>
+                            <Separator/>
+                            <MenuItem Header="格式化SQL" Click="FormatSql_Click"/>
+                            <MenuItem Header="清空编辑器" Click="ClearEditor_Click"/>
+                        </ContextMenu>
+                    </TextBox.ContextMenu>
+                </TextBox>
+
+                <WrapPanel Margin="0,10,0,0" HorizontalAlignment="Right">
+                    <Button Content="▶ 执行查询" Command="{Binding ExecuteQueryCommand}" 
+                            Background="#FF4A90E2" Foreground="White" FontWeight="Bold"
+                            Width="100" Height="32" Margin="5,0" Style="{StaticResource QueryButton}"/>
+                    <Button Content="🗑️ 清空编辑器" Command="{Binding ClearQueryCommand}" 
+                            Background="#FF95A5A6" Foreground="White"
+                            Width="100" Height="32" Margin="5,0" Style="{StaticResource QueryButton}"/>
+                    <Button Content="💾 导出结果" Command="{Binding ExportResultsCommand}" 
+                            Background="#FF27AE60" Foreground="White"
+                            Width="100" Height="32" Margin="5,0" Style="{StaticResource QueryButton}"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- 查询示例区域 -->
+        <Border Grid.Row="2" BorderBrush="#FF3498DB" BorderThickness="1" CornerRadius="8" 
+                Background="#FFF0F8FF" Padding="10" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="💡 快速示例" FontWeight="Bold" Foreground="#FF3498DB" Margin="0,0,0,8"/>
+
+                <Expander Header="📊 基础查询示例" IsExpanded="True" Margin="0,0,0,5">
+                    <WrapPanel Margin="0,5,0,5">
+                        <Button Content="查询所有合约" Command="{Binding LoadExample1Command}" 
+                                Style="{StaticResource ExampleButton}" Background="#FFECF0F1"/>
+                        <Button Content="统计合约数据量" Command="{Binding LoadExample2Command}" 
+                                Style="{StaticResource ExampleButton}" Background="#FFECF0F1"/>
+                        <Button Content="最近10条数据" Command="{Binding LoadExample3Command}" 
+                                Style="{StaticResource ExampleButton}" Background="#FFECF0F1"/>
+                        <Button Content="月份统计" Click="LoadMonthlyStatsExample" 
+                                Style="{StaticResource ExampleButton}" Background="#FFECF0F1"/>
+                    </WrapPanel>
+                </Expander>
+
+                <Expander Header="📈 高级分析示例" Margin="0,0,0,5">
+                    <WrapPanel Margin="0,5,0,5">
+                        <Button Content="移动平均线" Click="LoadMAExample" 
+                                Style="{StaticResource ExampleButton}" Background="#FFECF0F1"/>
+                        <Button Content="波动率分析" Click="LoadVolatilityExample" 
+                                Style="{StaticResource ExampleButton}" Background="#FFECF0F1"/>
+                        <Button Content="成交量分析" Click="LoadVolumeExample" 
+                                Style="{StaticResource ExampleButton}" Background="#FFECF0F1"/>
+                        <Button Content="价格分布" Click="LoadPriceDistributionExample" 
+                                Style="{StaticResource ExampleButton}" Background="#FFECF0F1"/>
+                    </WrapPanel>
+                </Expander>
+
+                <Expander Header="🔗 多表关联示例">
+                    <WrapPanel Margin="0,5,0,5">
+                        <Button Content="主力合约价格" Click="LoadMainContractPriceExample" 
+                                Style="{StaticResource ExampleButton}" Background="#FFECF0F1"/>
+                        <Button Content="合约切换分析" Click="LoadContractSwitchExample" 
+                                Style="{StaticResource ExampleButton}" Background="#FFECF0F1"/>
+                        <Button Content="品种统计" Click="LoadProductStatsExample" 
+                                Style="{StaticResource ExampleButton}" Background="#FFECF0F1"/>
+                    </WrapPanel>
+                </Expander>
+            </StackPanel>
+        </Border>
+
+        <!-- 结果显示区域 -->
+        <Border Grid.Row="3" BorderBrush="#FF50E3C2" BorderThickness="2" CornerRadius="8" 
+                Background="White" Padding="10" Margin="0,0,0,10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- 结果工具栏 -->
+                <Border Grid.Row="0" Background="#FFF0FCF9" CornerRadius="5" Padding="8" Margin="0,0,0,8">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="📊 查询结果" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding ResultText}" Margin="15,0,0,0" Foreground="#FF27AE60" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="🔍 搜索" Click="SearchInResults_Click" 
+                                    Width="70" Height="25" Margin="2" FontSize="11"/>
+                            <Button Content="📋 复制全部" Click="CopyAllResults_Click" 
+                                    Width="80" Height="25" Margin="2" FontSize="11"/>
+                            <Button Content="🖨️ 打印" Click="PrintResults_Click" 
+                                    Width="60" Height="25" Margin="2" FontSize="11"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 数据表格 -->
+                <DataGrid Grid.Row="1" 
+                          x:Name="ResultDataGrid"
+                          ItemsSource="{Binding QueryResults}" 
+                          AutoGenerateColumns="True"
+                          MinHeight="200"
+                          MaxHeight="400"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                          FontSize="12" 
+                          AlternatingRowBackground="#FFF5F5F5"
+                          CanUserSortColumns="True"
+                          CanUserResizeColumns="True"
+                          CanUserReorderColumns="True"
+                          CanUserAddRows="False"
+                          SelectionMode="Extended"
+                          SelectionUnit="Cell">
+                    <DataGrid.Resources>
+                        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#FF4A90E2"/>
+                        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="White"/>
+                    </DataGrid.Resources>
+                    <DataGrid.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="复制单元格" Click="CopyCell_Click"/>
+                            <MenuItem Header="复制行" Click="CopyRow_Click"/>
+                            <MenuItem Header="复制全部" Click="CopyAllResults_Click"/>
+                            <Separator/>
+                            <MenuItem Header="导出选中行" Click="ExportSelectedRows_Click"/>
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <!-- 底部状态栏 -->
+        <Border Grid.Row="4" Background="#FF2C3E50" CornerRadius="5" Padding="8">
+            <Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <TextBlock Text="💾 数据库: " Foreground="White" FontSize="11"/>
+                    <TextBlock Text="quant_data.db" Foreground="#FF50E3C2" FontSize="11"/>
+                    <Separator VerticalAlignment="Center" Height="15" Width="1" Background="#FF7F8C8D" Margin="10,0"/>
+                    <TextBlock Text="🔗 状态: " Foreground="White" FontSize="11"/>
+                    <TextBlock Text="{Binding IsDbConnected, StringFormat=Connected: {0}}" Foreground="#FF50E3C2" FontSize="11"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <TextBlock Text="{Binding IsBusy, StringFormat=⏳ 执行中: {0}}" Foreground="#FFFF6B6B" FontSize="11"/>
+                    <Separator VerticalAlignment="Center" Height="15" Width="1" Background="#FF7F8C8D" Margin="10,0"/>
+                    <TextBlock Text="⏱️ 查询耗时: " Foreground="White" FontSize="11"/>
+                    <TextBlock x:Name="QueryTimeText" Text="0 ms" Foreground="#FF50E3C2" FontSize="11"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</controls:MetroWindow>

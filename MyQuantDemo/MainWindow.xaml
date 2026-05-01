@@ -1,0 +1,177 @@
+﻿<controls:MetroWindow x:Class="MyQuantDemo.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="http://myquantdemocontrols.net/winfx/xaml/themes"
+        xmlns:viewModels="clr-namespace:MyQuantDemo.ViewModels"
+        Title="掘金期货历史数据查询器" Height="750" Width="900" WindowState="Maximized"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <!-- 输入区域 -->
+        <Border Grid.Row="0" BorderBrush="#FF4A90E2" BorderThickness="2" CornerRadius="10" 
+                Background="#FFF5F5F5" Padding="10" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="📈 掘金终端配置" FontSize="18" FontWeight="Bold" Foreground="#FF2C3E50" Margin="0,0,0,10"/>
+                <!-- Token配置区域 -->
+                <Border BorderBrush="#FFBDC3C7" BorderThickness="1" CornerRadius="8" 
+                        Background="White" Padding="10" Margin="0,0,0,10">
+                    <StackPanel>
+                        <TextBlock Text="🔑 SDK认证信息" FontWeight="Bold" Foreground="#FF4A90E2" Margin="0,0,0,8"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Label Content="Token:" FontWeight="Bold" Grid.Column="0" VerticalAlignment="Center"/>
+                            <TextBox Text="{Binding Token, UpdateSourceTrigger=PropertyChanged}" 
+                                     Grid.Column="1" Margin="5,0" Height="30" 
+                                     ToolTip="在掘金终端「系统设置」→「密钥管理」中获取"/>
+                            <Button Content="初始化SDK" Command="{Binding InitializeSdkCommand}" 
+                                    Background="#FF4A90E2" Foreground="White" FontWeight="Bold"
+                                    Height="36" Width="120" Margin="5,0" Cursor="Hand" Grid.Column="2"/>
+                            <Border Grid.Column="3" Background="#FFF0F0F0" CornerRadius="5" Padding="8,5" Margin="5,0">
+                                <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" Foreground="#FF7F8C8D"/>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <!-- 查询参数区域 -->
+                <Border BorderBrush="#FFBDC3C7" BorderThickness="1" CornerRadius="8" 
+                        Background="White" Padding="10">
+                    <StackPanel>
+                        <TextBlock Text="🔍 数据查询参数" FontWeight="Bold" Foreground="#FF4A90E2" Margin="0,0,0,8"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="5">
+                                <Label Content="📊 合约代码:" FontWeight="Bold"/>
+                                <TextBox Text="{Binding Symbol, UpdateSourceTrigger=PropertyChanged}" 
+                                         Margin="0,0,0,10" Height="30"
+                                         ToolTip="格式：交易所.合约代码，如SHFE.rb2501"/>
+                                <Label Content="📅 开始日期:" FontWeight="Bold"/>
+                                <DatePicker SelectedDate="{Binding StartDate}" Margin="0,0,0,10" Height="30"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="5">
+                                <Label Content="📅 结束日期:" FontWeight="Bold"/>
+                                <DatePicker SelectedDate="{Binding EndDate}" Margin="0,0,0,10" Height="30"/>
+                                <Label Content="📈 数据预览数量:" FontWeight="Bold"/>
+                                <TextBox Text="{Binding PreviewLimit}" Margin="0,0,0,10" Height="30"
+                                         ToolTip="在列表框中显示的预览条数"/>
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Margin="5">
+                            <Button Content="🔍 查询数据" Width="120" Height="36" Command="{Binding QueryHistoryCommand}"
+                                    Background="#FF4A90E2" Foreground="White" Margin="5" />
+                            <Button Content="💾 导出CSV" Width="120" Height="36" Command="{Binding ExportToCsvCommand}"
+                                    Background="#FF6B6B" Foreground="White" Margin="5" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <!-- DuckDB数据库操作区域 -->
+                <Border BorderBrush="#FF9B59B6" BorderThickness="1" CornerRadius="8" 
+                        Background="White" Padding="10" Margin="0,5,0,0">
+                    <StackPanel>
+                        <TextBlock Text="🗄️ DuckDB数据库操作" FontWeight="Bold" Foreground="#FF9B59B6" Margin="0,0,0,8"/>
+                        <WrapPanel>
+                            <Button Content="🚀 初始化DuckDB" Command="{Binding InitializeDatabaseCommand}" 
+                                    Width="130" Height="32" Margin="5" Background="#FF9B59B6" Foreground="White"/>
+                            <Button Content="💾 保存到数据库" Command="{Binding SaveToDatabaseCommand}" 
+                                    Width="150" Height="32" Margin="5" Background="#FF3498DB" Foreground="White"/>
+                            <Button Content="📂 从数据库加载" Command="{Binding LoadFromDatabaseCommand}" 
+                                    Width="150" Height="32" Margin="5" Background="#FF3498DB" Foreground="White"/>
+                            <Button Content="🗑️ 删除数据" Command="{Binding DeleteHistoryDataCommand}" 
+                                    Width="120" Height="32" Margin="5" Background="#FFE74C3C" Foreground="White"/>
+                        </WrapPanel>
+                        <WrapPanel Margin="0,5,0,0">
+                            <Button Content="📋 保存主力合约到DB" Command="{Binding SaveMainContractsToDbCommand}" 
+                                    Width="180" Height="32" Margin="5" Background="#FF27AE60" Foreground="White"/>
+                            <Button Content="📋 加载主力合约从DB" Command="{Binding LoadMainContractsFromDbCommand}" 
+                                    Width="180" Height="32" Margin="5" Background="#FF27AE60" Foreground="White"/>
+                            <Button Content="🔄 刷新统计" Command="{Binding RefreshDbStatsCommand}" 
+                                    Width="120" Height="32" Margin="5" Background="#FF3498DB" Foreground="White"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+        <!-- 结果显示区域 -->
+        <TabControl Grid.Row="1" Margin="0,0,0,10">
+            <TabItem Header="历史数据查询">
+                <ScrollViewer>
+                    <StackPanel>
+                        <!-- 数据摘要 -->
+                        <Border BorderBrush="#FF50E3C2" BorderThickness="2" CornerRadius="10" 
+                                Background="#FFF0FCF9" Padding="10" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="📊 数据查询结果摘要" FontSize="16" FontWeight="Bold" 
+                                           Foreground="#FF2C3E50" Margin="0,0,0,10"/>
+                                <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" FontSize="14"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 数据预览 -->
+                        <Border BorderBrush="#FFFF6B6B" BorderThickness="2" CornerRadius="10" 
+                                Background="#FFFFF0F0" Padding="10" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="📋 数据预览" FontSize="16" FontWeight="Bold" 
+                                           Foreground="#FFE74C3C" Margin="0,0,0,10"/>
+                                <ListBox ItemsSource="{Binding PreviewItems}" Height="200" 
+                                         FontFamily="Consolas" FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+                        <!-- 详细数据表格 -->
+                        <Border BorderBrush="#FFF39C12" BorderThickness="2" CornerRadius="10" 
+                                Background="#FFFFF9EE" Padding="10">
+                            <StackPanel>
+                                <TextBlock Text="📈 完整数据表格" FontSize="16" FontWeight="Bold" 
+                                           Foreground="#FFE67E22" Margin="0,0,0,10"/>
+                                <DataGrid ItemsSource="{Binding HistoryData}" AutoGenerateColumns="True" 
+                                          MinHeight="250" MaxHeight="400"
+                                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                          FontSize="12" AlternatingRowBackground="#FFF5F5F5"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="主力合约列表">
+                <StackPanel Margin="10">
+                    <WrapPanel Margin="0,0,0,10">
+                        <Button Content="📊 获取主力合约列表" Command="{Binding GetMainContractsCommand}"
+                                Background="#FF4A90E2" Foreground="White" FontWeight="Bold"
+                                Height="36" Width="180" Margin="5,0" Cursor="Hand" />
+                        <Button Content="🔍 备用获取方法" Command="{Binding GetMainContractsAltCommand}"
+                                Background="#FF4A90E2" Foreground="White" FontWeight="Bold"
+                                Height="36" Width="180" Margin="5,0" Cursor="Hand" />
+                        <Button Content="💾 导出CSV" Command="{Binding ExportMainContractsCommand}"
+                                Background="#FF4A90E2" Foreground="White" FontWeight="Bold"
+                                Height="36" Width="120" Margin="5,0" Cursor="Hand" />
+                    </WrapPanel>
+
+                    <DataGrid ItemsSource="{Binding MainContracts}" AutoGenerateColumns="True"
+                              Height="400" Margin="0,10,0,0"/>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+
+        <!-- 底部状态栏 -->
+        <StatusBar Grid.Row="2">
+            <StackPanel Orientation="Horizontal" Margin="5">
+                <TextBlock Text="Copyright @ 格物量化（SEM醉猫）" Foreground="White" VerticalAlignment="Center" Margin="5"/>
+                <Separator VerticalAlignment="Center" Height="20" Margin="10,0"/>
+                <TextBlock Text="{Binding DbStatusText}" Foreground="White" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding IsBusy, StringFormat=Busy: {0}}" Foreground="White" VerticalAlignment="Center" Margin="10,0,0,0"/>
+            </StackPanel>
+        </StatusBar>
+    </Grid>
+</controls:MetroWindow>

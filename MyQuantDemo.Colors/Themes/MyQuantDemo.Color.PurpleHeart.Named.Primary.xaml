@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+  <Color x:Key="PurpleHeartPrimary50">#F0EFFD</Color>
+  <Color x:Key="PurpleHeartPrimary50Foreground">#DD000000</Color>
+  <Color x:Key="PurpleHeartPrimary100">#DBDAFB</Color>
+  <Color x:Key="PurpleHeartPrimary100Foreground">#DD000000</Color>
+  <Color x:Key="PurpleHeartPrimary200">#BABBF7</Color>
+  <Color x:Key="PurpleHeartPrimary200Foreground">#DD000000</Color>
+  <Color x:Key="PurpleHeartPrimary300">#9D9AF3</Color>
+  <Color x:Key="PurpleHeartPrimary300Foreground">#DDFFFFFF</Color>
+  <Color x:Key="PurpleHeartPrimary400">#827EF0</Color>
+  <Color x:Key="PurpleHeartPrimary400Foreground">#DDFFFFFF</Color>
+  <Color x:Key="PurpleHeartPrimary500">#6962EB</Color>
+  <Color x:Key="PurpleHeartPrimary500Foreground">#DDFFFFFF</Color>
+  <Color x:Key="PurpleHeartPrimary600">#4F46E5</Color>
+  <Color x:Key="PurpleHeartPrimary600Foreground">#DDFFFFFF</Color>
+  <Color x:Key="PurpleHeartPrimary700">#382ADC</Color>
+  <Color x:Key="PurpleHeartPrimary700Foreground">#DDFFFFFF</Color>
+  <Color x:Key="PurpleHeartPrimary800">#261CA1</Color>
+  <Color x:Key="PurpleHeartPrimary800Foreground">#DDFFFFFF</Color>
+  <Color x:Key="PurpleHeartPrimary900">#130D62</Color>
+  <Color x:Key="PurpleHeartPrimary900Foreground">#DDFFFFFF</Color>
+</ResourceDictionary>
