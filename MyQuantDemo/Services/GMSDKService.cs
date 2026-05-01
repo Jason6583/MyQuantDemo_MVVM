@@ -1,6 +1,6 @@
 ﻿using GMSDK;
-using MyQuantDemo.Models;
 using System.Diagnostics;
+using MyQuantDemo.Models;
 using MyQuantDemo.Interfaces;
 
 namespace MyQuantDemo.Services
@@ -12,7 +12,6 @@ namespace MyQuantDemo.Services
         private string _token;
         public bool IsInitialized => _isInitialized;
         public string LastError => _lastError;
-
         public async Task<bool> InitializeAsync(string token)
         {
             return await Task.Run(() =>
@@ -39,7 +38,6 @@ namespace MyQuantDemo.Services
                 }
             });
         }
-
         public async Task<List<BarDisplayModel>> QueryHistoryDataAsync(string symbol, string frequency, string startDate, string endDate)
         {
             return await Task.Run(() =>
@@ -57,12 +55,10 @@ namespace MyQuantDemo.Services
                         skipSuspended: true,
                         fillMissing: null
                     );
-
                     if (result == null || result.data == null || result.data.Count == 0)
                     {
                         return new List<BarDisplayModel>();
                     }
-
                     var displayData = result.data.Select(bar => new BarDisplayModel
                     {
                         TradeDate = bar.eob,
@@ -85,7 +81,6 @@ namespace MyQuantDemo.Services
                 }
             });
         }
-
         // 新增：支持批量查询多个合约
         public async Task<Dictionary<string, List<BarDisplayModel>>> QueryMultipleHistoryDataAsync(
             List<string> symbols, string frequency, string startDate, string endDate)
@@ -107,7 +102,6 @@ namespace MyQuantDemo.Services
                         skipSuspended: true,
                         fillMissing: null
                     );
-
                     if (result != null && result.data != null)
                     {
                         var grouped = result.data.GroupBy(bar => bar.symbol);
@@ -132,11 +126,9 @@ namespace MyQuantDemo.Services
                 {
                     _lastError = ex.Message;
                 }
-
                 return resultDict;
             });
         }
-
         // 获取主力合约方法保持不变
         public async Task<List<MainContractInfo>> GetMainContractsAsync()
         {
@@ -144,7 +136,6 @@ namespace MyQuantDemo.Services
             {
                 var mainContracts = new List<MainContractInfo>();
                 var productList = GetProductList();
-
                 foreach (var mainContractSymbol in productList)
                 {
                     try
@@ -153,7 +144,6 @@ namespace MyQuantDemo.Services
                         var continuousContracts = GMApi.FutGetContinuousContracts(mainContractSymbol, null, null);
                         string actualContractSymbol = null;
                         string lastTradeDate = null;
-
                         if (continuousContracts != null && continuousContracts.data != null && continuousContracts.data.Count > 0)
                         {
                             var latestMapping = continuousContracts.data.OrderByDescending(x => x.tradeDate).FirstOrDefault();
@@ -163,15 +153,12 @@ namespace MyQuantDemo.Services
                                 lastTradeDate = latestMapping.tradeDate.ToString();
                             }
                         }
-
                         var contractInfoList = GMApi.FutGetContractInfo(productCode);
                         var contractInfo = contractInfoList?.data.FirstOrDefault();
-
                         if (string.IsNullOrEmpty(actualContractSymbol))
                         {
                             actualContractSymbol = $"{mainContractSymbol} (主力连续)";
                         }
-
                         var mainContractInfo = new MainContractInfo
                         {
                             ProductId = mainContractSymbol,
@@ -182,7 +169,6 @@ namespace MyQuantDemo.Services
                             LastTradeDate = DateTime.TryParse(lastTradeDate, out DateTime deliveryDate) ? deliveryDate : DateTime.MinValue,
                             DeliveryMonth = contractInfo?.deliveryMonth ?? ""
                         };
-
                         mainContracts.Add(mainContractInfo);
                     }
                     catch (Exception ex)
@@ -200,18 +186,15 @@ namespace MyQuantDemo.Services
                         });
                     }
                 }
-
                 return mainContracts;
             });
         }
-
         public async Task<List<MainContractInfo>> GetMainContractsAltAsync()
         {
             return await Task.Run(() =>
             {
                 var mainContracts = new List<MainContractInfo>();
                 var productList = GetProductList().Take(5).ToList();
-
                 foreach (var product in productList)
                 {
                     try
@@ -243,11 +226,9 @@ namespace MyQuantDemo.Services
                         Debug.WriteLine($"备用方法获取 {product} 失败: {ex.Message}");
                     }
                 }
-
                 return mainContracts;
             });
         }
-
         private List<string> GetProductList()
         {
             return new List<string>
@@ -258,7 +239,6 @@ namespace MyQuantDemo.Services
                 "CFFEX.IF", "CFFEX.IH", "CFFEX.IC", "CFFEX.IM", "CFFEX.T", "CFFEX.TF"
             };
         }
-
         private string GetProductName(string productId)
         {
             var productNames = new Dictionary<string, string>
