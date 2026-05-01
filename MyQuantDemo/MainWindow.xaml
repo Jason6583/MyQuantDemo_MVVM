@@ -177,9 +177,7 @@
                             <Button Content="📊 获取主力合约列表" Command="{Binding GetMainContractsCommand}"
                                 Background="#FF4A90E2" Foreground="White" FontWeight="Bold"
                                 Height="36" Width="180" Margin="5,0" Cursor="Hand" />
-                            <Button Content="🔍 备用获取方法" Command="{Binding GetMainContractsAltCommand}"
-                                Background="#FF4A90E2" Foreground="White" FontWeight="Bold"
-                                Height="36" Width="180" Margin="5,0" Cursor="Hand" />
+                   
                             <Button Content="💾 导出CSV" Command="{Binding ExportMainContractsCommand}"
                                 Background="#FF4A90E2" Foreground="White" FontWeight="Bold"
                                 Height="36" Width="120" Margin="5,0" Cursor="Hand" />

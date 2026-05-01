@@ -212,7 +212,6 @@ namespace MyQuantDemo.Services
                     PageNumber = pageNumber,
                     PageSize = pageSize
                 };
-
                 using (var cmd = _connection.CreateCommand())
                 {
                     // 获取总数
@@ -229,7 +228,6 @@ namespace MyQuantDemo.Services
                         cmd.Parameters.Add(new DuckDBParameter("frequency", frequency));
                     }
                     result.TotalCount = Convert.ToInt32(cmd.ExecuteScalar());
-
                     // 获取分页数据
                     string dataSql = @"
                         SELECT trade_date, symbol, frequency, open, high, low, close, volume, position
@@ -434,16 +432,14 @@ namespace MyQuantDemo.Services
                     {
                         cmd.CommandText = @"
                             INSERT OR REPLACE INTO main_contracts 
-                            (product_id, product_name, main_symbol, exchange, contract_month, last_trade_date, delivery_month)
-                            VALUES ($product_id, $product_name, $main_symbol, $exchange, $contract_month, $last_trade_date, $delivery_month)";
+                            (product_id, product_name, main_symbol, exchange, contract_month)
+                            VALUES ($product_id, $product_name, $main_symbol, $exchange, $contract_month)";
                         cmd.Parameters.Clear();
                         cmd.Parameters.Add(new DuckDBParameter("product_id", contract.ProductId));
                         cmd.Parameters.Add(new DuckDBParameter("product_name", contract.ProductName ?? ""));
                         cmd.Parameters.Add(new DuckDBParameter("main_symbol", contract.MainSymbol ?? ""));
                         cmd.Parameters.Add(new DuckDBParameter("exchange", contract.Exchange ?? ""));
                         cmd.Parameters.Add(new DuckDBParameter("contract_month", contract.ContractMonth ?? ""));
-                        cmd.Parameters.Add(new DuckDBParameter("last_trade_date", contract.LastTradeDate == DateTime.MinValue ? (object)DBNull.Value : contract.LastTradeDate));
-                        cmd.Parameters.Add(new DuckDBParameter("delivery_month", contract.DeliveryMonth ?? ""));
                         cmd.ExecuteNonQuery();
                         savedCount++;
                     }
@@ -475,8 +471,6 @@ namespace MyQuantDemo.Services
                                 MainSymbol = reader.IsDBNull(2) ? "" : reader.GetString(2),
                                 Exchange = reader.IsDBNull(3) ? "" : reader.GetString(3),
                                 ContractMonth = reader.IsDBNull(4) ? "" : reader.GetString(4),
-                                LastTradeDate = reader.IsDBNull(5) ? DateTime.MinValue : reader.GetDateTime(5),
-                                DeliveryMonth = reader.IsDBNull(6) ? "" : reader.GetString(6)
                             });
                         }
                     }
@@ -497,13 +491,11 @@ namespace MyQuantDemo.Services
                 }
             });
         }
-
         public async Task<DatabaseStats> GetStatisticsAsync()
         {
             return await Task.Run(() =>
             {
                 var stats = new DatabaseStats();
-
                 using (var cmd = _connection.CreateCommand())
                 {
                     try
@@ -531,20 +523,17 @@ namespace MyQuantDemo.Services
                 return stats;
             });
         }
-
         public async Task<dynamic> ExecuteQueryAsync(string sql)
         {
             return await Task.Run(() =>
             {
                 var results = new List<dynamic>();
-
                 using (var cmd = _connection.CreateCommand())
                 {
                     cmd.CommandText = sql;
                     using (var reader = cmd.ExecuteReader())
                     {
                         var columnCount = reader.FieldCount;
-
                         while (reader.Read())
                         {
                             var expando = new System.Dynamic.ExpandoObject();
