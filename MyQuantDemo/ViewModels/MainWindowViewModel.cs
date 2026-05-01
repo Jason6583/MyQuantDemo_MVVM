@@ -468,8 +468,16 @@ namespace MyQuantDemo.ViewModels
             finally
             {
                 IsBusy = false;
-                // 🔧 确保在 IsBusy 变为 false 后再次刷新命令状态
-                RefreshPaginationCommands();
+                // 🔧 使用 Dispatcher 延迟刷新命令状态
+                // 确保 IsBusy 的变化已经传播完成
+                Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    RefreshPaginationCommands();
+                    // 额外触发属性变化通知
+                    OnPropertyChanged(nameof(PageInfo));
+                    OnPropertyChanged(nameof(TotalPages));
+                    OnPropertyChanged(nameof(PageStatsInfo));
+                }), System.Windows.Threading.DispatcherPriority.Background);
             }
         }
         // 刷新当前页面

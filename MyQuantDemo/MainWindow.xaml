@@ -103,7 +103,7 @@
                             <Button Content="📂 从数据库加载" Command="{Binding LoadFromDatabaseCommand}" 
                                     Width="150" Height="32" Margin="5" Background="#FF3498DB" Foreground="White"/>
                             <Button Content="🗑️ 删除当前合约数据" Command="{Binding DeleteHistoryDataCommand}" 
-                                    Width="150" Height="32" Margin="5" Background="#FFE74C3C" Foreground="White"/>
+                                    Width="180" Height="32" Margin="5" Background="#FFE74C3C" Foreground="White"/>
                         </WrapPanel>
                         <WrapPanel Margin="0,5,0,0">
                             <Button Content="📋 保存主力合约到DB" Command="{Binding SaveMainContractsToDbCommand}" 
@@ -135,37 +135,6 @@
                                     <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" FontSize="14"/>
                                 </StackPanel>
                             </Border>
-                            <!-- 分页控件 -->
-                            <Border BorderBrush="#FFFF6B6B" BorderThickness="2" CornerRadius="10" 
-                                Background="#FFFFF0F0" Padding="10" Margin="0,0,0,10">
-                                <StackPanel>
-                                    <TextBlock Text="📄 分页导航" FontSize="16" FontWeight="Bold" 
-                                           Foreground="#FFE74C3C" Margin="0,0,0,10"/>
-
-                                    <Border Background="#FFF5F5F5" CornerRadius="5" Padding="5">
-                                        <StackPanel>
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                <Button Content="◀◀ 首页" Command="{Binding FirstPageCommand}" Width="120" Margin="2" Height="30"/>
-                                                <Button Content="◀ 上一页" Command="{Binding PreviousPageCommand}" Width="90" Margin="2" Height="30"/>
-                                                <TextBlock Text="{Binding PageInfo}" VerticalAlignment="Center" Margin="10,0" FontWeight="Bold" FontSize="14" MinWidth="150" TextAlignment="Center"/>
-                                                <Button Content="下一页 ▶" Command="{Binding NextPageCommand}" Width="90" Margin="2" Height="30"/>
-                                                <Button Content="末页 ▶▶" Command="{Binding LastPageCommand}" Width="120" Margin="2" Height="30"/>
-                                            </StackPanel>
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,0">
-                                                <TextBlock Text="跳转到第" VerticalAlignment="Center" Margin="5,0"/>
-                                                <TextBox Text="{Binding JumpToPage, UpdateSourceTrigger=PropertyChanged}" 
-                                                         Width="50" Height="25" TextAlignment="Center"/>
-                                                <TextBlock Text="页" VerticalAlignment="Center" Margin="5,0"/>
-                                                <Button Content="Go" Width="60" Height="25" Command="{Binding JumpToPageCommand}"
-                                                        Background="#FF4A90E2" Foreground="White" Margin="2"/>
-                                                <Button Content="🔄 刷新" Width="100" Height="25" Command="{Binding RefreshPageCommand}"
-                                                        Background="#FF3498DB" Foreground="White" Margin="2"/>
-                                            </StackPanel>
-                                        </StackPanel>
-                                    </Border>
-                                </StackPanel>
-                            </Border>
-                            <!-- 完整数据表格 -->
                             <Border BorderBrush="#FFF39C12" BorderThickness="2" CornerRadius="10" 
                                 Background="#FFFFF9EE" Padding="10">
                                 <StackPanel>
@@ -176,11 +145,25 @@
                                           ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                           ScrollViewer.VerticalScrollBarVisibility="Auto"
                                           FontSize="12" AlternatingRowBackground="#FFF5F5F5"/>
-
                                     <!-- 分页信息统计 -->
                                     <Border Background="#FFF5F5F5" CornerRadius="5" Padding="5" Margin="0,5,0,0">
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                            <TextBlock Text="{Binding PageStatsInfo}" FontSize="11" Foreground="#FF666666"/>
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <Button Content="◀◀ 首页" Command="{Binding FirstPageCommand}" Width="120" Margin="2" Height="30"/>
+                                                <Button Content="◀ 上一页" Command="{Binding PreviousPageCommand}" Width="90" Margin="2" Height="30"/>
+                                                <TextBlock Text="{Binding PageInfo}" VerticalAlignment="Center" Margin="10,0" FontWeight="Bold" FontSize="14" MinWidth="150" TextAlignment="Center"/>
+                                                <Button Content="下一页 ▶" Command="{Binding NextPageCommand}" Width="90" Margin="2" Height="30"/>
+                                                <Button Content="末页 ▶▶" Command="{Binding LastPageCommand}" Width="120" Margin="2" Height="30"/>
+                                                <TextBlock Text="跳转到第" VerticalAlignment="Center" Margin="5,0"/>
+                                                <TextBox Text="{Binding JumpToPage, UpdateSourceTrigger=PropertyChanged}" 
+                                                  Width="50" Height="25" TextAlignment="Center"/>
+                                                <TextBlock Text="页" VerticalAlignment="Center" Margin="5,0"/>
+                                                <Button Content="Go" Width="60" Height="25" Command="{Binding JumpToPageCommand}"
+                                                 Background="#FF4A90E2" Foreground="White" Margin="2"/>
+                                                <Button Content="🔄 刷新" Width="100" Height="25" Command="{Binding RefreshPageCommand}"
+                                                 Background="#FF3498DB" Foreground="White" Margin="2"/>
+                                            </StackPanel>
+                                            <TextBlock Margin="5" Text="{Binding PageStatsInfo}" FontSize="14" Foreground="#FF666666" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                                         </StackPanel>
                                     </Border>
                                 </StackPanel>
