@@ -45,7 +45,7 @@ namespace MyQuantDemo.Services
                 {
                     GMDataList<Bar> result = GMApi.HistoryBars(
                         symbols: symbol,
-                        frequency: "1d",
+                        frequency: "900s",
                         startTime: startDate,
                         endTime: endDate,
                         adjust: Adjust.ADJUST_NONE,

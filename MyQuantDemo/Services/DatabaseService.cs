@@ -34,85 +34,54 @@ namespace MyQuantDemo.Services
         }
         private void CreateTables()
         {
-            // DuckDB 使用不同的语法：不需要显式创建序列，使用 AUTO_INCREMENT 或默认值
+            // 修改历史数据表：不使用ID，使用(symbol, trade_date)作为复合主键
             string createHistoryTable = @"
-                CREATE TABLE IF NOT EXISTS history_data (
-                    id BIGINT PRIMARY KEY,
-                    trade_date DATE NOT NULL,
-                    symbol VARCHAR(50) NOT NULL,
-                    open DOUBLE,
-                    high DOUBLE,
-                    low DOUBLE,
-                    close DOUBLE,
-                    volume DOUBLE,
-                    position DOUBLE,
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                )";
-            // 创建序列用于自增ID（DuckDB语法）
-            string createSequence = "CREATE SEQUENCE IF NOT EXISTS seq_history_id START 1 INCREMENT 1";
-            // 创建触发器自动设置ID
-            string createTrigger = @"
-                CREATE OR REPLACE TRIGGER insert_history_data_trigger
-                BEFORE INSERT ON history_data
-                FOR EACH ROW
-                BEGIN
-                    IF NEW.id IS NULL THEN
-                        SET NEW.id = NEXTVAL('seq_history_id');
-                    END IF;
-                END";
-            string createIndexes = @"
-                CREATE INDEX IF NOT EXISTS idx_history_symbol ON history_data(symbol);
-                CREATE INDEX IF NOT EXISTS idx_history_trade_date ON history_data(trade_date)";
-            // 创建主力合约信息表（使用相同的模式）
+        CREATE TABLE IF NOT EXISTS history_data (
+            trade_date DATE NOT NULL,
+            symbol VARCHAR(50) NOT NULL,
+            open DOUBLE,
+            high DOUBLE,
+            low DOUBLE,
+            close DOUBLE,
+            volume DOUBLE,
+            position DOUBLE,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (symbol, trade_date)
+        )";
+
+            // 创建主力合约信息表：使用product_id作为主键
             string createMainContractTable = @"
-                CREATE TABLE IF NOT EXISTS main_contracts (
-                    id BIGINT PRIMARY KEY,
-                    product_id VARCHAR(50) NOT NULL,
-                    product_name VARCHAR(100),
-                    main_symbol VARCHAR(50),
-                    exchange VARCHAR(20),
-                    contract_month VARCHAR(20),
-                    last_trade_date DATE,
-                    delivery_month VARCHAR(20),
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    UNIQUE(product_id)
-                )";
-            string createContractSequence = "CREATE SEQUENCE IF NOT EXISTS seq_contract_id START 1 INCREMENT 1";
-            string createContractTrigger = @"
-                CREATE OR REPLACE TRIGGER insert_contract_trigger
-                BEFORE INSERT ON main_contracts
-                FOR EACH ROW
-                BEGIN
-                    IF NEW.id IS NULL THEN
-                        SET NEW.id = NEXTVAL('seq_contract_id');
-                    END IF;
-                END";
-            string createContractIndexes = @"
-                CREATE INDEX IF NOT EXISTS idx_contract_product ON main_contracts(product_id);
-                CREATE INDEX IF NOT EXISTS idx_contract_main_symbol ON main_contracts(main_symbol)";
+        CREATE TABLE IF NOT EXISTS main_contracts (
+            product_id VARCHAR(50) PRIMARY KEY,
+            product_name VARCHAR(100),
+            main_symbol VARCHAR(50),
+            exchange VARCHAR(20),
+            contract_month VARCHAR(20),
+            last_trade_date DATE,
+            delivery_month VARCHAR(20),
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )";
+
+            string createIndexes = @"
+        CREATE INDEX IF NOT EXISTS idx_history_symbol ON history_data(symbol);
+        CREATE INDEX IF NOT EXISTS idx_history_trade_date ON history_data(trade_date);
+        CREATE INDEX IF NOT EXISTS idx_contract_main_symbol ON main_contracts(main_symbol)";
+
             using (var cmd = _connection.CreateCommand())
             {
                 // 创建历史数据表
-                cmd.CommandText = createSequence;
-                try { cmd.ExecuteNonQuery(); } catch { }
                 cmd.CommandText = createHistoryTable;
                 cmd.ExecuteNonQuery();
-                cmd.CommandText = createTrigger;
-                try { cmd.ExecuteNonQuery(); } catch { }
-                cmd.CommandText = createIndexes;
-                try { cmd.ExecuteNonQuery(); } catch { }
-                // 创建主力合约表
-                cmd.CommandText = createContractSequence;
-                try { cmd.ExecuteNonQuery(); } catch { }
 
+                // 创建主力合约表
                 cmd.CommandText = createMainContractTable;
                 cmd.ExecuteNonQuery();
-                cmd.CommandText = createContractTrigger;
-                try { cmd.ExecuteNonQuery(); } catch { }
-                cmd.CommandText = createContractIndexes;
-                try { cmd.ExecuteNonQuery(); } catch { }
+
+                // 创建索引
+                cmd.CommandText = createIndexes;
+                cmd.ExecuteNonQuery();
             }
         }
         public async Task<int> SaveHistoryDataAsync(List<BarDisplayModel> data)
@@ -126,7 +95,7 @@ namespace MyQuantDemo.Services
                 {
                     foreach (var bar in data)
                     {
-                        // SQL中使用 $参数名，添加参数时只使用参数名（不带$）
+                        // 检查数据是否已存在
                         cmd.CommandText = "SELECT COUNT(*) FROM history_data WHERE symbol = $symbol AND trade_date = $trade_date";
                         cmd.Parameters.Clear();
                         cmd.Parameters.Add(new DuckDBParameter("symbol", bar.Symbol));
@@ -156,11 +125,11 @@ namespace MyQuantDemo.Services
                         }
                         else
                         {
-                            // 插入新数据
+                            // 插入新数据 - 不需要ID列
                             cmd.CommandText = @"
                         INSERT INTO history_data 
-                        (id, symbol, trade_date, open, high, low, close, volume, position)
-                        VALUES (NULL, $symbol, $trade_date, $open, $high, $low, $close, $volume, $position)";
+                        (symbol, trade_date, open, high, low, close, volume, position)
+                        VALUES ($symbol, $trade_date, $open, $high, $low, $close, $volume, $position)";
                             cmd.Parameters.Clear();
                             cmd.Parameters.Add(new DuckDBParameter("symbol", bar.Symbol));
                             cmd.Parameters.Add(new DuckDBParameter("trade_date", bar.TradeDate));
@@ -175,6 +144,7 @@ namespace MyQuantDemo.Services
                         }
                     }
                 }
+
                 return savedCount + updatedCount;
             });
         }
@@ -234,10 +204,11 @@ namespace MyQuantDemo.Services
                 {
                     foreach (var contract in contracts)
                     {
+                        // 使用 INSERT OR REPLACE 因为 product_id 是主键
                         cmd.CommandText = @"
                     INSERT OR REPLACE INTO main_contracts 
-                    (id, product_id, product_name, main_symbol, exchange, contract_month, last_trade_date, delivery_month)
-                    VALUES (NULL, $product_id, $product_name, $main_symbol, $exchange, $contract_month, $last_trade_date, $delivery_month)";
+                    (product_id, product_name, main_symbol, exchange, contract_month, last_trade_date, delivery_month)
+                    VALUES ($product_id, $product_name, $main_symbol, $exchange, $contract_month, $last_trade_date, $delivery_month)";
                         cmd.Parameters.Clear();
                         cmd.Parameters.Add(new DuckDBParameter("product_id", contract.ProductId));
                         cmd.Parameters.Add(new DuckDBParameter("product_name", contract.ProductName ?? ""));
@@ -250,6 +221,7 @@ namespace MyQuantDemo.Services
                         savedCount++;
                     }
                 }
+
                 return savedCount;
             });
         }
@@ -258,11 +230,13 @@ namespace MyQuantDemo.Services
             return await Task.Run(() =>
             {
                 var loadedContracts = new List<MainContractInfo>();
+
                 using (var cmd = _connection.CreateCommand())
                 {
                     cmd.CommandText = @"
-                        SELECT product_id, product_name, main_symbol, exchange, contract_month, last_trade_date, delivery_month
-                        FROM main_contracts ORDER BY product_id";
+                SELECT product_id, product_name, main_symbol, exchange, contract_month, last_trade_date, delivery_month
+                FROM main_contracts ORDER BY product_id";
+
                     using (var reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
@@ -280,6 +254,7 @@ namespace MyQuantDemo.Services
                         }
                     }
                 }
+
                 return loadedContracts;
             });
         }
@@ -320,6 +295,7 @@ namespace MyQuantDemo.Services
             return await Task.Run(() =>
             {
                 var stats = new DatabaseStats();
+
                 using (var cmd = _connection.CreateCommand())
                 {
                     try

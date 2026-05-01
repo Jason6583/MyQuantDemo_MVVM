@@ -51,4 +51,9 @@
     <Resource Include="Resources\banner.jpeg" />
     <Resource Include="Resources\Logo.png" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="Resources\ContinuousContract.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
 </Project>

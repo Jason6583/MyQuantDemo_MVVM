@@ -1,6 +1,5 @@
 ﻿using MyQuantDemo.Models;
 using DynamicData.Binding;
-using System.Windows.Input;
 using MyQuantDemo.Interfaces;
 using MyQuantDemo.Infrastructure;
 using System.Collections.ObjectModel;
@@ -321,7 +320,6 @@ namespace MyQuantDemo.ViewModels
                 IsBusy = false;
             }
         }
-
         private async Task DeleteHistoryDataAsync()
         {
             IsBusy = true;
@@ -337,7 +335,6 @@ namespace MyQuantDemo.ViewModels
                 IsBusy = false;
             }
         }
-
         private async Task GetMainContractsAsync()
         {
             IsBusy = true;
@@ -349,7 +346,6 @@ namespace MyQuantDemo.ViewModels
                 {
                     MainContracts.Add(contract);
                 }
-
                 ResultText = $"✅ 主力合约列表获取完成！\n共获取 {contracts.Count} 个品种";
             }
             finally
