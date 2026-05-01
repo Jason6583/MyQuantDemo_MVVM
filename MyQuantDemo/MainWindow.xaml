@@ -103,67 +103,66 @@
             </StackPanel>
         </Border>
         <!-- 结果显示区域 -->
-        <TabControl Grid.Row="1" Margin="0,0,0,10">
-            <TabItem Header="历史数据查询">
-                <ScrollViewer>
-                    <StackPanel>
-                        <!-- 数据摘要 -->
-                        <Border BorderBrush="#FF50E3C2" BorderThickness="2" CornerRadius="10" 
+        <Border Grid.Row="1" BorderBrush="#FF4A90E2" BorderThickness="2" CornerRadius="10" 
+                Background="#FFF5F5F5" Padding="10" Margin="0,0,0,10">
+            <TabControl>
+                <TabItem Header="历史数据查询">
+                    <ScrollViewer>
+                        <StackPanel>
+                            <!-- 数据摘要 -->
+                            <Border BorderBrush="#FF50E3C2" BorderThickness="2" CornerRadius="10" 
                                 Background="#FFF0FCF9" Padding="10" Margin="0,0,0,10">
-                            <StackPanel>
-                                <TextBlock Text="📊 数据查询结果摘要" FontSize="16" FontWeight="Bold" 
+                                <StackPanel>
+                                    <TextBlock Text="📊 数据查询结果摘要" FontSize="16" FontWeight="Bold" 
                                            Foreground="#FF2C3E50" Margin="0,0,0,10"/>
-                                <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" FontSize="14"/>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- 数据预览 -->
-                        <Border BorderBrush="#FFFF6B6B" BorderThickness="2" CornerRadius="10" 
+                                    <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" FontSize="14"/>
+                                </StackPanel>
+                            </Border>
+                            <!-- 数据预览 -->
+                            <Border BorderBrush="#FFFF6B6B" BorderThickness="2" CornerRadius="10" 
                                 Background="#FFFFF0F0" Padding="10" Margin="0,0,0,10">
-                            <StackPanel>
-                                <TextBlock Text="📋 数据预览" FontSize="16" FontWeight="Bold" 
+                                <StackPanel>
+                                    <TextBlock Text="📋 数据预览" FontSize="16" FontWeight="Bold" 
                                            Foreground="#FFE74C3C" Margin="0,0,0,10"/>
-                                <ListBox ItemsSource="{Binding PreviewItems}" Height="200" 
+                                    <ListBox ItemsSource="{Binding PreviewItems}" Height="200" 
                                          FontFamily="Consolas" FontSize="12"/>
-                            </StackPanel>
-                        </Border>
-                        <!-- 详细数据表格 -->
-                        <Border BorderBrush="#FFF39C12" BorderThickness="2" CornerRadius="10" 
+                                </StackPanel>
+                            </Border>
+                            <!-- 详细数据表格 -->
+                            <Border BorderBrush="#FFF39C12" BorderThickness="2" CornerRadius="10" 
                                 Background="#FFFFF9EE" Padding="10">
-                            <StackPanel>
-                                <TextBlock Text="📈 完整数据表格" FontSize="16" FontWeight="Bold" 
+                                <StackPanel>
+                                    <TextBlock Text="📈 完整数据表格" FontSize="16" FontWeight="Bold" 
                                            Foreground="#FFE67E22" Margin="0,0,0,10"/>
-                                <DataGrid ItemsSource="{Binding HistoryData}" AutoGenerateColumns="True" 
+                                    <DataGrid ItemsSource="{Binding HistoryData}" AutoGenerateColumns="True" 
                                           MinHeight="250" MaxHeight="400"
                                           ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                           ScrollViewer.VerticalScrollBarVisibility="Auto"
                                           FontSize="12" AlternatingRowBackground="#FFF5F5F5"/>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
-
-            <TabItem Header="主力合约列表">
-                <StackPanel Margin="10">
-                    <WrapPanel Margin="0,0,0,10">
-                        <Button Content="📊 获取主力合约列表" Command="{Binding GetMainContractsCommand}"
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="主力合约列表">
+                    <StackPanel Margin="10">
+                        <WrapPanel Margin="0,0,0,10">
+                            <Button Content="📊 获取主力合约列表" Command="{Binding GetMainContractsCommand}"
                                 Background="#FF4A90E2" Foreground="White" FontWeight="Bold"
                                 Height="36" Width="180" Margin="5,0" Cursor="Hand" />
-                        <Button Content="🔍 备用获取方法" Command="{Binding GetMainContractsAltCommand}"
+                            <Button Content="🔍 备用获取方法" Command="{Binding GetMainContractsAltCommand}"
                                 Background="#FF4A90E2" Foreground="White" FontWeight="Bold"
                                 Height="36" Width="180" Margin="5,0" Cursor="Hand" />
-                        <Button Content="💾 导出CSV" Command="{Binding ExportMainContractsCommand}"
+                            <Button Content="💾 导出CSV" Command="{Binding ExportMainContractsCommand}"
                                 Background="#FF4A90E2" Foreground="White" FontWeight="Bold"
                                 Height="36" Width="120" Margin="5,0" Cursor="Hand" />
-                    </WrapPanel>
-
-                    <DataGrid ItemsSource="{Binding MainContracts}" AutoGenerateColumns="True"
+                        </WrapPanel>
+                        <DataGrid ItemsSource="{Binding MainContracts}" AutoGenerateColumns="True"
                               Height="400" Margin="0,10,0,0"/>
-                </StackPanel>
-            </TabItem>
-        </TabControl>
-
+                    </StackPanel>
+                </TabItem>
+            </TabControl>
+        </Border>
         <!-- 底部状态栏 -->
         <StatusBar Grid.Row="2">
             <StackPanel Orientation="Horizontal" Margin="5">
