@@ -43,35 +43,61 @@
                 </Border>
                 <!-- 查询参数区域 -->
                 <Border BorderBrush="#FFBDC3C7" BorderThickness="1" CornerRadius="8" 
-                        Background="White" Padding="10">
+                    Background="White" Padding="10">
                     <StackPanel>
                         <TextBlock Text="🔍 数据查询参数" FontWeight="Bold" Foreground="#FF4A90E2" Margin="0,0,0,8"/>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Margin="5">
                                 <Label Content="📊 合约代码:" FontWeight="Bold"/>
                                 <TextBox Text="{Binding Symbol, UpdateSourceTrigger=PropertyChanged}" 
-                                         Margin="0,0,0,10" Height="30"
-                                         ToolTip="格式：交易所.合约代码，如SHFE.rb2501"/>
+                                    Margin="0,0,0,10" Height="30"
+                                    ToolTip="格式：交易所.合约代码，如SHFE.rb2501"/>
                                 <Label Content="📅 开始日期:" FontWeight="Bold"/>
                                 <DatePicker SelectedDate="{Binding StartDate}" Margin="0,0,0,10" Height="30"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Margin="5">
                                 <Label Content="📅 结束日期:" FontWeight="Bold"/>
                                 <DatePicker SelectedDate="{Binding EndDate}" Margin="0,0,0,10" Height="30"/>
-                                <Label Content="📈 数据预览数量:" FontWeight="Bold"/>
-                                <TextBox Text="{Binding PreviewLimit}" Margin="0,0,0,10" Height="30"
-                                         ToolTip="在列表框中显示的预览条数"/>
+                                <Label Content="⏱️ K线周期:" FontWeight="Bold"/>
+                                <!-- 修复：使用 SelectedItem 而不是 SelectedValue -->
+                                <ComboBox ItemsSource="{Binding Frequencies}" 
+                                    DisplayMemberPath="DisplayName"
+                                    SelectedItem="{Binding SelectedFrequency}"
+                                    Height="30" Margin="0,0,0,10"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Margin="5">
+                                <Label Content="📈 每页条数:" FontWeight="Bold"/>
+                                <ComboBox SelectedValue="{Binding PageSize}" 
+                                    SelectedValuePath="Tag"
+                                    Height="30" Margin="0,0,0,10">
+                                    <ComboBoxItem Content="20" Tag="20"/>
+                                    <ComboBoxItem Content="50" Tag="50"/>
+                                    <ComboBoxItem Content="100" Tag="100"/>
+                                    <ComboBoxItem Content="200" Tag="200"/>
+                                    <ComboBoxItem Content="500" Tag="500"/>
+                                </ComboBox>
                             </StackPanel>
                         </Grid>
                         <StackPanel Orientation="Horizontal" Margin="5">
                             <Button Content="🔍 查询数据" Width="120" Height="36" Command="{Binding QueryHistoryCommand}"
-                                    Background="#FF4A90E2" Foreground="White" Margin="5" />
+                                Background="#FF4A90E2" Foreground="White" Margin="5" />
                             <Button Content="💾 导出CSV" Width="120" Height="36" Command="{Binding ExportToCsvCommand}"
-                                    Background="#FF6B6B" Foreground="White" Margin="5" />
+                                Background="#FF6B6B" Foreground="White" Margin="5" />
+                            <Button Content="📄 刷新分页" Width="120" Height="36" Command="{Binding RefreshPageCommand}"
+                                Background="#FF3498DB" Foreground="White" Margin="5" />
+                        </StackPanel>
+                        <!-- 分页控件 -->
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="5">
+                            <Button Content="◀◀ 首页" Command="{Binding FirstPageCommand}" Width="120" Margin="2"/>
+                            <Button Content="◀ 上一页" Command="{Binding PreviousPageCommand}" Width="90" Margin="2"/>
+                            <TextBlock Text="{Binding PageInfo}" VerticalAlignment="Center" Margin="10,0" FontWeight="Bold"/>
+                            <Button Content="下一页 ▶" Command="{Binding NextPageCommand}" Width="90" Margin="2"/>
+                            <Button Content="末页 ▶▶" Command="{Binding LastPageCommand}" Width="120" Margin="2"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -87,8 +113,8 @@
                                     Width="150" Height="32" Margin="5" Background="#FF3498DB" Foreground="White"/>
                             <Button Content="📂 从数据库加载" Command="{Binding LoadFromDatabaseCommand}" 
                                     Width="150" Height="32" Margin="5" Background="#FF3498DB" Foreground="White"/>
-                            <Button Content="🗑️ 删除数据" Command="{Binding DeleteHistoryDataCommand}" 
-                                    Width="120" Height="32" Margin="5" Background="#FFE74C3C" Foreground="White"/>
+                            <Button Content="🗑️ 删除当前合约数据" Command="{Binding DeleteHistoryDataCommand}" 
+                                    Width="150" Height="32" Margin="5" Background="#FFE74C3C" Foreground="White"/>
                         </WrapPanel>
                         <WrapPanel Margin="0,5,0,0">
                             <Button Content="📋 保存主力合约到DB" Command="{Binding SaveMainContractsToDbCommand}" 
@@ -97,11 +123,14 @@
                                     Width="180" Height="32" Margin="5" Background="#FF27AE60" Foreground="White"/>
                             <Button Content="🔄 刷新统计" Command="{Binding RefreshDbStatsCommand}" 
                                     Width="120" Height="32" Margin="5" Background="#FF3498DB" Foreground="White"/>
+                            <Button Content="🗑️ 按日期范围删除" Command="{Binding DeleteByDateRangeCommand}" 
+                                    Width="150" Height="32" Margin="5" Background="#FFE74C3C" Foreground="White"/>
                         </WrapPanel>
                     </StackPanel>
                 </Border>
             </StackPanel>
         </Border>
+
         <!-- 结果显示区域 -->
         <Border Grid.Row="1" BorderBrush="#FF4A90E2" BorderThickness="2" CornerRadius="10" 
                 Background="#FFF5F5F5" Padding="10" Margin="0,0,0,10">
@@ -122,9 +151,9 @@
                             <Border BorderBrush="#FFFF6B6B" BorderThickness="2" CornerRadius="10" 
                                 Background="#FFFFF0F0" Padding="10" Margin="0,0,0,10">
                                 <StackPanel>
-                                    <TextBlock Text="📋 数据预览" FontSize="16" FontWeight="Bold" 
+                                    <TextBlock Text="📋 数据预览 (当前页)" FontSize="16" FontWeight="Bold" 
                                            Foreground="#FFE74C3C" Margin="0,0,0,10"/>
-                                    <ListBox ItemsSource="{Binding PreviewItems}" Height="200" 
+                                    <ListBox ItemsSource="{Binding PreviewItems}" Height="150" 
                                          FontFamily="Consolas" FontSize="12"/>
                                 </StackPanel>
                             </Border>
@@ -132,10 +161,10 @@
                             <Border BorderBrush="#FFF39C12" BorderThickness="2" CornerRadius="10" 
                                 Background="#FFFFF9EE" Padding="10">
                                 <StackPanel>
-                                    <TextBlock Text="📈 完整数据表格" FontSize="16" FontWeight="Bold" 
+                                    <TextBlock Text="📈 完整数据表格 (分页显示)" FontSize="16" FontWeight="Bold" 
                                            Foreground="#FFE67E22" Margin="0,0,0,10"/>
                                     <DataGrid ItemsSource="{Binding HistoryData}" AutoGenerateColumns="True" 
-                                          MinHeight="250" MaxHeight="400"
+                                          MinHeight="250" MaxHeight="350"
                                           ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                           ScrollViewer.VerticalScrollBarVisibility="Auto"
                                           FontSize="12" AlternatingRowBackground="#FFF5F5F5"/>
@@ -158,7 +187,7 @@
                                 Height="36" Width="120" Margin="5,0" Cursor="Hand" />
                         </WrapPanel>
                         <DataGrid ItemsSource="{Binding MainContracts}" AutoGenerateColumns="True"
-                              Height="400" Margin="0,10,0,0"/>
+                              Height="450" Margin="0,10,0,0"/>
                     </StackPanel>
                 </TabItem>
             </TabControl>
@@ -169,6 +198,8 @@
                 <TextBlock Text="Copyright @ 格物量化（SEM醉猫）" Foreground="White" VerticalAlignment="Center" Margin="5"/>
                 <Separator VerticalAlignment="Center" Height="20" Margin="10,0"/>
                 <TextBlock Text="{Binding DbStatusText}" Foreground="White" VerticalAlignment="Center"/>
+                <Separator VerticalAlignment="Center" Height="20" Margin="10,0"/>
+                <TextBlock Text="{Binding PageInfo}" Foreground="White" VerticalAlignment="Center"/>
                 <TextBlock Text="{Binding IsBusy, StringFormat=Busy: {0}}" Foreground="White" VerticalAlignment="Center" Margin="10,0,0,0"/>
             </StackPanel>
         </StatusBar>

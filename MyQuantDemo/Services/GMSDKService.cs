@@ -2,6 +2,7 @@
 using MyQuantDemo.Models;
 using System.Diagnostics;
 using MyQuantDemo.Interfaces;
+
 namespace MyQuantDemo.Services
 {
     public class GMSDKService : IGMSDKService
@@ -11,6 +12,7 @@ namespace MyQuantDemo.Services
         private string _token;
         public bool IsInitialized => _isInitialized;
         public string LastError => _lastError;
+
         public async Task<bool> InitializeAsync(string token)
         {
             return await Task.Run(() =>
@@ -37,15 +39,17 @@ namespace MyQuantDemo.Services
                 }
             });
         }
-        public async Task<List<BarDisplayModel>> QueryHistoryDataAsync(string symbol, string startDate, string endDate)
+
+        public async Task<List<BarDisplayModel>> QueryHistoryDataAsync(string symbol, string frequency, string startDate, string endDate)
         {
             return await Task.Run(() =>
             {
                 try
                 {
+                    // 根据官方文档使用正确的参数
                     GMDataList<Bar> result = GMApi.HistoryBars(
                         symbols: symbol,
-                        frequency: "900s",
+                        frequency: frequency,
                         startTime: startDate,
                         endTime: endDate,
                         adjust: Adjust.ADJUST_NONE,
@@ -53,14 +57,17 @@ namespace MyQuantDemo.Services
                         skipSuspended: true,
                         fillMissing: null
                     );
-                    if (result == null || result.data.Count == 0)
+
+                    if (result == null || result.data == null || result.data.Count == 0)
                     {
                         return new List<BarDisplayModel>();
                     }
+
                     var displayData = result.data.Select(bar => new BarDisplayModel
                     {
                         TradeDate = bar.eob,
                         Symbol = bar.symbol,
+                        Frequency = frequency,
                         Open = bar.open,
                         High = bar.high,
                         Low = bar.low,
@@ -68,6 +75,7 @@ namespace MyQuantDemo.Services
                         Volume = bar.volume,
                         Position = bar.position
                     }).ToList();
+
                     return displayData;
                 }
                 catch (Exception ex)
@@ -78,6 +86,58 @@ namespace MyQuantDemo.Services
             });
         }
 
+        // 新增：支持批量查询多个合约
+        public async Task<Dictionary<string, List<BarDisplayModel>>> QueryMultipleHistoryDataAsync(
+            List<string> symbols, string frequency, string startDate, string endDate)
+        {
+            return await Task.Run(() =>
+            {
+                var resultDict = new Dictionary<string, List<BarDisplayModel>>();
+                string combinedSymbols = string.Join(",", symbols);
+
+                try
+                {
+                    GMDataList<Bar> result = GMApi.HistoryBars(
+                        symbols: combinedSymbols,
+                        frequency: frequency,
+                        startTime: startDate,
+                        endTime: endDate,
+                        adjust: Adjust.ADJUST_NONE,
+                        adjustEndTime: null,
+                        skipSuspended: true,
+                        fillMissing: null
+                    );
+
+                    if (result != null && result.data != null)
+                    {
+                        var grouped = result.data.GroupBy(bar => bar.symbol);
+                        foreach (var group in grouped)
+                        {
+                            resultDict[group.Key] = group.Select(bar => new BarDisplayModel
+                            {
+                                TradeDate = bar.eob,
+                                Symbol = bar.symbol,
+                                Frequency = frequency,
+                                Open = bar.open,
+                                High = bar.high,
+                                Low = bar.low,
+                                Close = bar.close,
+                                Volume = bar.volume,
+                                Position = bar.position
+                            }).ToList();
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _lastError = ex.Message;
+                }
+
+                return resultDict;
+            });
+        }
+
+        // 获取主力合约方法保持不变
         public async Task<List<MainContractInfo>> GetMainContractsAsync()
         {
             return await Task.Run(() =>
@@ -103,8 +163,10 @@ namespace MyQuantDemo.Services
                                 lastTradeDate = latestMapping.tradeDate.ToString();
                             }
                         }
+
                         var contractInfoList = GMApi.FutGetContractInfo(productCode);
                         var contractInfo = contractInfoList?.data.FirstOrDefault();
+
                         if (string.IsNullOrEmpty(actualContractSymbol))
                         {
                             actualContractSymbol = $"{mainContractSymbol} (主力连续)";
@@ -209,7 +271,6 @@ namespace MyQuantDemo.Services
             };
             return productNames.TryGetValue(productId, out string name) ? name : productId;
         }
-
         private string ExtractContractMonth(string symbol)
         {
             if (string.IsNullOrEmpty(symbol)) return "";
