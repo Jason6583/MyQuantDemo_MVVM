@@ -63,13 +63,11 @@ namespace MyQuantDemo.ViewModels
                 ResultText = "请输入SQL查询语句！";
                 return;
             }
-
             IsBusy = true;
             try
             {
                 var results = await _databaseService.ExecuteQueryAsync(SqlQuery);
                 QueryResults.Clear();
-
                 if (results != null)
                 {
                     foreach (var result in results)
@@ -92,7 +90,6 @@ namespace MyQuantDemo.ViewModels
                 IsBusy = false;
             }
         }
-
         private void ClearQuery()
         {
             SqlQuery = "";

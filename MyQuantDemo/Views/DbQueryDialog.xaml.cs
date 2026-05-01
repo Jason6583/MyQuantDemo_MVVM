@@ -51,7 +51,6 @@ namespace MyQuantDemo.Views
                 }
             };
         }
-
         private void ViewModel_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(_viewModel.IsBusy))
@@ -66,9 +65,7 @@ namespace MyQuantDemo.Views
                 }
             }
         }
-
         #region 示例查询方法
-
         private void LoadMonthlyStatsExample(object sender, RoutedEventArgs e)
         {
             _viewModel.SqlQuery = @"-- 月线统计数据
@@ -87,7 +84,6 @@ GROUP BY symbol, strftime(trade_date, '%Y-%m')
 ORDER BY month DESC
 LIMIT 12;";
         }
-
         private void LoadMAExample(object sender, RoutedEventArgs e)
         {
             _viewModel.SqlQuery = @"-- 计算移动平均线 (MA5, MA10, MA20)
@@ -526,16 +522,12 @@ ORDER BY trading_days DESC;";
                 _viewModel.SqlQuery = formatted;
             }
         }
-
         private void ClearEditor_Click(object sender, RoutedEventArgs e)
         {
             _viewModel.SqlQuery = "";
         }
-
         #endregion
-
         #region 辅助方法
-
         private void ShowStatusMessage(string message)
         {
             // 可以在这里添加状态栏消息显示
@@ -551,7 +543,6 @@ ORDER BY trading_days DESC;";
             };
             timer.Start();
         }
-
         #endregion
     }
 }
