@@ -57,12 +57,10 @@ namespace MyQuantDemo.Services
                         skipSuspended: true,
                         fillMissing: null
                     );
-
                     if (result == null || result.data == null || result.data.Count == 0)
                     {
                         return new List<BarDisplayModel>();
                     }
-
                     var displayData = result.data.Select(bar => new BarDisplayModel
                     {
                         TradeDate = bar.eob,
@@ -75,7 +73,6 @@ namespace MyQuantDemo.Services
                         Volume = bar.volume,
                         Position = bar.position
                     }).ToList();
-
                     return displayData;
                 }
                 catch (Exception ex)
@@ -92,7 +89,6 @@ namespace MyQuantDemo.Services
             {
                 var resultDict = new Dictionary<string, List<BarDisplayModel>>();
                 string combinedSymbols = string.Join(",", symbols);
-
                 try
                 {
                     GMDataList<Bar> result = GMApi.HistoryBars(
@@ -105,7 +101,6 @@ namespace MyQuantDemo.Services
                         skipSuspended: true,
                         fillMissing: null
                     );
-
                     if (result != null && result.data != null)
                     {
                         var grouped = result.data.GroupBy(bar => bar.symbol);
@@ -130,11 +125,9 @@ namespace MyQuantDemo.Services
                 {
                     _lastError = ex.Message;
                 }
-
                 return resultDict;
             });
         }
-
         /// <summary>
         /// 获取主力合约列表（使用 FutGetContinuousContracts API）
         /// 根据官方文档：每个品种只选出唯一一个主力合约
@@ -146,18 +139,15 @@ namespace MyQuantDemo.Services
             {
                 var mainContracts = new List<MainContractInfo>();
                 var productList = GetProductList();
-
                 foreach (var csymbol in productList)
                 {
                     try
                     {
                         // 调用 FutGetContinuousContracts 查询主力连续合约对应的真实合约
                         var continuousContracts = GMApi.FutGetContinuousContracts(csymbol, null, null);
-
                         string actualContractSymbol = null;
                         DateTime? lastTradeDate = null;
                         string tradeDate = null;
-
                         if (continuousContracts != null && continuousContracts.data != null && continuousContracts.data.Count > 0)
                         {
                             // 获取最新的映射关系（按交易日期降序）
@@ -171,17 +161,6 @@ namespace MyQuantDemo.Services
                                 lastTradeDate = latestMapping.tradeDate;
                             }
                         }
-
-                        //// 获取合约详细信息
-                        //string productCode = csymbol.Split('.').Last();
-                        //var contractInfoList = GMApi.FutGetContractInfo(productCode);
-                        //var contractInfo = contractInfoList?.data.FirstOrDefault();
-
-                        //if (string.IsNullOrEmpty(actualContractSymbol))
-                        //{
-                        //    actualContractSymbol = $"{csymbol} (无映射数据)";
-                        //}
-
                         var mainContractInfo = new MainContractInfo
                         {
                             ProductId = csymbol,
@@ -191,7 +170,6 @@ namespace MyQuantDemo.Services
                             ContractMonth = ExtractContractMonth(actualContractSymbol),
                             ContinuousType = "Main"
                         };
-
                         mainContracts.Add(mainContractInfo);
                     }
                     catch (Exception ex)
@@ -208,11 +186,9 @@ namespace MyQuantDemo.Services
                         });
                     }
                 }
-
                 return mainContracts;
             });
         }
-
         /// <summary>
         /// 获取主力合约及完整的连续合约映射历史
         /// </summary>
@@ -247,11 +223,9 @@ namespace MyQuantDemo.Services
                     _lastError = ex.Message;
                     Debug.WriteLine($"获取连续合约映射失败: {ex.Message}");
                 }
-
                 return mapping;
             });
         }
-
         /// <summary>
         /// 获取次主力连续合约对应的真实合约
         /// 规则：金融期货按成交量第二大，商品期货按持仓量第二大
@@ -263,7 +237,6 @@ namespace MyQuantDemo.Services
             {
                 var subMainContracts = new List<MainContractInfo>();
                 var productList = GetProductList();
-
                 foreach (var product in productList)
                 {
                     try
@@ -271,23 +244,19 @@ namespace MyQuantDemo.Services
                         // 次主力连续合约代码：原代码 + "22"
                         string subMainSymbol = $"{product}22";
                         var continuousContracts = GMApi.FutGetContinuousContracts(subMainSymbol, null, null);
-
                         string actualContractSymbol = null;
                         DateTime? lastTradeDate = null;
-
                         if (continuousContracts != null && continuousContracts.data != null && continuousContracts.data.Count > 0)
                         {
                             var latestMapping = continuousContracts.data
                                 .OrderByDescending(x => x.tradeDate)
                                 .FirstOrDefault();
-
                             if (!string.IsNullOrEmpty(latestMapping.symbol))
                             {
                                 actualContractSymbol = latestMapping.symbol;
                                 lastTradeDate = latestMapping.tradeDate;
                             }
                         }
-
                         subMainContracts.Add(new MainContractInfo
                         {
                             ProductId = product,
@@ -303,11 +272,9 @@ namespace MyQuantDemo.Services
                         Debug.WriteLine($"获取 {product} 次主力合约失败: {ex.Message}");
                     }
                 }
-
                 return subMainContracts;
             });
         }
-
         /// <summary>
         /// 获取月份连续合约（最近5个月）
         /// 00-04 分别对应最近到第5近的月份合约
@@ -320,14 +287,12 @@ namespace MyQuantDemo.Services
             {
                 var monthContracts = new Dictionary<string, string>();
                 var monthSuffixes = new[] { "00", "01", "02", "03", "04" };
-
                 foreach (var suffix in monthSuffixes)
                 {
                     try
                     {
                         string monthSymbol = $"{csymbol}{suffix}";
                         var result = GMApi.FutGetContinuousContracts(monthSymbol, null, null);
-
                         if (result != null && result.data != null && result.data.Count > 0)
                         {
                             var latestMapping = result.data
@@ -353,11 +318,9 @@ namespace MyQuantDemo.Services
                         monthContracts[suffix] = $"获取失败: {ex.Message}";
                     }
                 }
-
                 return monthContracts;
             });
         }
-
         /// <summary>
         /// 批量获取多个品种的主力合约信息（更高效的实现）
         /// </summary>
@@ -368,24 +331,20 @@ namespace MyQuantDemo.Services
                 var mainContracts = new List<MainContractInfo>();
                 var productList = GetProductList();
                 var productNames = GetProductNameDictionary();
-
                 foreach (var csymbol in productList)
                 {
                     try
                     {
                         // 调用 FutGetContinuousContracts 获取最新主力合约映射
                         var continuousContracts = GMApi.FutGetContinuousContracts(csymbol, null, null);
-
                         if (continuousContracts?.data != null && continuousContracts.data.Count > 0)
                         {
                             // 获取最新的映射
                             var latestMapping = continuousContracts.data
                                 .OrderByDescending(x => x.tradeDate)
                                 .First();
-
                             string exchange = csymbol.Split('.')[0];
                             string productCode = csymbol.Split('.').Last();
-
                             // 获取合约信息（交割月等）
                             var contractInfoList = GMApi.FutGetContractInfo(productCode);
                             var contractInfo = contractInfoList?.data.FirstOrDefault();
