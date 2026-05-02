@@ -277,7 +277,6 @@ namespace MyQuantDemo.Services
                     {
                         status["db_size"] = new FileInfo(dbFile).Length;
                     }
-
                     status["connection_state"] = _connection.State.ToString();
                 });
             }
